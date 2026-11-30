@@ -1,0 +1,85 @@
+:root {
+  --bg: #eceae4;
+  --ink: #1d1c1a;
+  --muted: #6d6a63;
+  --line: #d6d2c8;
+  --card: #f7f6f2;
+  --accent: #c8591a;          /* miedziany obrys naklejek Treka */
+  --accent-ink: #fff;
+  --stage-a: #f3f1ec;
+  --stage-b: #d9d6ce;
+  --radius: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #171716; --ink: #ecebe6; --muted: #9b988f; --line: #33322e; --card: #1f1f1d;
+    --stage-a: #2a2a27; --stage-b: #121211; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.45 "Archivo", system-ui, sans-serif;
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+.top { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; padding: 14px 20px 10px; }
+.brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
+.brand .mark { color: var(--accent); }
+.tag { margin: 0; color: var(--muted); }
+
+.app { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 0 14px 14px; min-height: 0; }
+.stage {
+  position: relative; border-radius: var(--radius); overflow: hidden; min-height: 520px;
+  background: radial-gradient(120% 90% at 50% 35%, var(--stage-a), var(--stage-b));
+}
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.loader { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; flex-direction: column;
+  align-items: center; gap: 8px; color: var(--muted); font: 12px "JetBrains Mono", monospace; transition: opacity .3s; pointer-events: none; }
+.loader.hidden { opacity: 0; }
+.loader .bar { width: 200px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.loader i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.views { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+.views button {
+  font: 600 12px "Archivo", sans-serif; padding: 6px 11px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink);
+}
+.views button:hover { border-color: var(--accent); }
+.hint { position: absolute; right: 12px; bottom: 10px; color: var(--muted); font: 11px "JetBrains Mono", monospace; }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+  overflow-y: auto; max-height: calc(100vh - 120px); }
+.group { padding: 0 0 14px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+.group h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.opts { display: grid; gap: 6px; }
+.opt {
+  display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit;
+}
+.opt:hover { border-color: var(--muted); }
+.opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.opt .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); }
+.opt .sw.icon { border-radius: 5px; background: var(--line); display: grid; place-items: center; font: 600 10px "JetBrains Mono", monospace; color: var(--muted); }
+.opt b { display: block; font-weight: 600; }
+.opt small { color: var(--muted); font-size: 12px; }
+.opt:disabled { opacity: .45; cursor: progress; }
+
+.summary h2 { font-size: 15px; margin: 0 0 8px; }
+.summary ul { list-style: none; padding: 0; margin: 0 0 12px; font-size: 13px; }
+.summary li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.summary li span:first-child { color: var(--muted); }
+.summary li span:last-child { text-align: right; }
+.share { width: 100%; padding: 10px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink);
+  font: 600 14px "Archivo", sans-serif; cursor: pointer; }
+.share:active { transform: translateY(1px); }
+
+.foot { padding: 6px 20px 16px; color: var(--muted); font-size: 12px; max-width: 900px; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; padding: 0 16px 16px; }
+  .stage { min-height: 58vh; }
+  .panel { max-height: none; }
+  .top { padding: 12px 16px 8px; }
+  .hint { display: none; }
+}

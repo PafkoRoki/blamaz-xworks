@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xBike Builder</title>
+<meta name="description" content="Konfigurator 3D rowerów restomod na stalowych ramach z lat 90.: Trek 830 i Giant Terrago.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">x</span>Bike Builder</div>
+  <p class="tag">Stalowe ramy z lat 90., nowy osprzęt. Obróć model i dobierz części.</p>
+</header>
+
+<main class="app">
+  <section class="stage" id="stage">
+    <canvas id="c" aria-label="Model 3D roweru"></canvas>
+    <div class="loader" id="loader"><div class="bar"><i id="prog"></i></div><span id="loadtxt">Ładowanie modelu…</span></div>
+    <div class="views" role="group" aria-label="Widoki kamery">
+      <button data-view="34">3/4</button>
+      <button data-view="bok">Bok</button>
+      <button data-view="przod">Przód</button>
+      <button data-view="kokpit">Kokpit</button>
+    </div>
+    <div class="hint">Przeciągnij, aby obrócić · kółko / szczypanie: zoom</div>
+  </section>
+
+  <aside class="panel" id="panel">
+    <div id="groups"></div>
+    <div class="summary">
+      <h2>Twój build</h2>
+      <ul id="summary"></ul>
+      <button class="share" id="share">Kopiuj link do tej konfiguracji</button>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  Modele proceduralne (Blender + Python) na podstawie skanów i zdjęć prawdziwych ram. Projekt fanowski, niezwiązany z Trek
+  Bicycle ani Giant; logotypy należą do ich właścicieli. Wymiary części oznaczone „zał.” są założone, nie z katalogu.
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
