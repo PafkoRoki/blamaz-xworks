@@ -5,10 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xBike Builder</title>
 <meta name="description" content="Konfigurator 3D rowerów restomod na stalowych ramach z lat 90.: Trek 830 i Giant Terrago.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>
+  try { const t = localStorage.getItem('xbike-motyw'); if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -17,39 +24,55 @@
 </script>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="mark">x</span>Bike Builder</div>
-  <p class="tag">Stalowe ramy z lat 90., nowy osprzęt. Obróć model i dobierz części.</p>
-</header>
-
 <main class="app">
-  <section class="stage" id="stage">
+  <!-- ekran CRT: model 3D + pasek gorny i pasek statusu -->
+  <section class="crt" id="stage">
     <canvas id="c" aria-label="Model 3D roweru"></canvas>
-    <div class="loader" id="loader"><div class="bar"><i id="prog"></i></div><span id="loadtxt">Ładowanie modelu…</span></div>
-    <div class="views" role="group" aria-label="Widoki kamery">
-      <button data-view="34">3/4</button>
-      <button data-view="bok">Bok</button>
-      <button data-view="przod">Przód</button>
-      <button data-view="kokpit">Kokpit</button>
+    <div class="crt-fx" aria-hidden="true"></div>
+
+    <header class="crt-top">
+      <div class="brand"><span class="stripe" aria-hidden="true"></span><span class="logo" role="img" aria-label="bLMz"></span>XBIKE BUILDER</div>
+      <nav class="views" aria-label="Widoki kamery">
+        <button data-view="34">3/4</button>
+        <button data-view="bok">BOK</button>
+        <button data-view="przod">PRZÓD</button>
+        <button data-view="kokpit">KOKPIT</button>
+      </nav>
+    </header>
+
+    <div class="crt-title" id="tytul">
+      <span class="kicker" id="tytul-nr">001 · 1996</span>
+      <span class="name" id="tytul-nazwa">TREK 830</span>
+      <span class="sub" id="tytul-opis">MT. TRACK XC</span>
     </div>
-    <div class="hint">Przeciągnij, aby obrócić · kółko / szczypanie: zoom</div>
+
+    <div class="loader" id="loader" role="status"><div class="ld-top"><span id="loadtxt">ŁADOWANIE</span><span id="loadpct">0</span></div><div class="ld-bar" id="loadbar"></div></div>
+
+    <footer class="crt-status">
+      <span id="zegar">--:--</span>
+      <span id="zrodlo">ŹRÓDŁO: TREK</span>
+      <span class="przel">
+        <button id="cartoon" aria-pressed="false">CARTOON [OFF]</button>
+        <button id="tryb" aria-pressed="false">JASNY [OFF]</button>
+        <button id="bw" aria-pressed="false">B&amp;W [OFF]</button>
+      </span>
+    </footer>
   </section>
 
-  <aside class="panel" id="panel">
+  <aside class="panel" id="panel" aria-label="Konfiguracja">
     <div id="groups"></div>
     <div class="summary">
-      <h2>Twój build</h2>
+      <h2>TWÓJ BUILD</h2>
       <ul id="summary"></ul>
-      <button class="share" id="share">Kopiuj link do tej konfiguracji</button>
+      <button class="share" id="share">KOPIUJ LINK DO KONFIGURACJI</button>
     </div>
+    <p class="foot">
+      Modele proceduralne (Blender + Python) na podstawie skanów i zdjęć prawdziwych ram. Projekt fanowski, niezwiązany
+      z Trek Bicycle ani Giant; logotypy należą do ich właścicieli. Wymiary oznaczone „zał.” są założone.
+    </p>
   </aside>
 </main>
 
-<footer class="foot">
-  Modele proceduralne (Blender + Python) na podstawie skanów i zdjęć prawdziwych ram. Projekt fanowski, niezwiązany z Trek
-  Bicycle ani Giant; logotypy należą do ich właścicieli. Wymiary części oznaczone „zał.” są założone, nie z katalogu.
-</footer>
-
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20"></script>
 </body>
 </html>

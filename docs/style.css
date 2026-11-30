@@ -1,85 +1,158 @@
+/* xBike Builder - klimat telewizora CRT / kasety VHS (inspiracja: arcmarumo.com) */
 :root {
-  --bg: #eceae4;
-  --ink: #1d1c1a;
-  --muted: #6d6a63;
-  --line: #d6d2c8;
-  --card: #f7f6f2;
-  --accent: #c8591a;          /* miedziany obrys naklejek Treka */
-  --accent-ink: #fff;
-  --stage-a: #f3f1ec;
-  --stage-b: #d9d6ce;
-  --radius: 10px;
+  --bg: #050505;
+  --screen: #141414;
+  --screen-hi: #1f1f1f;
+  --ink: #d9d6cf;            /* fosfor: cieply jasny szary */
+  --muted: #8b8780;
+  --dim: #55524d;
+  --line: #2a2826;
+  --red: #c8102e;            /* czerwien etykiety VHS */
+  --red-ink: #ff4458;
+  --panel: #0b0b0b;
+  --hover: #141414;
+  --sel: #161616;
+  --sel-line: #3a3734;
+  --spec: #b7b2a9;
+  --spec-dim: #7e7a73;
+  --bezel1: #0c0c0c;
+  --bezel2: #1c1c1c;
+  --vignette: rgba(0, 0, 0, .7);
+  --inset: rgba(0, 0, 0, .85);
+  --glare: rgba(255, 255, 255, .05);
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --pix: "VT323", "IBM Plex Mono", monospace;
+  color-scheme: dark;
+}
+/* tryb jasny: kineskop w jasnej obudowie (jak bialy telewizor), papierowe menu */
+:root[data-theme="light"] {
+  --bg: #e7e4dd; --screen: #e9e6e0; --screen-hi: #f7f5f1;
+  --ink: #1e1c19; --muted: #6f6a62; --dim: #a19b91; --line: #d3cec5;
+  --red: #c8102e; --red-ink: #c8102e;
+  --panel: #f4f2ed; --hover: #ebe8e2; --sel: #e6e2da; --sel-line: #b9b2a6;
+  --spec: #3f3b35; --spec-dim: #7a746b;
+  --bezel1: #d6d2ca; --bezel2: #c2bdb3;
+  --vignette: rgba(80, 70, 55, .18); --inset: rgba(60, 50, 40, .18); --glare: rgba(255, 255, 255, .45);
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171716; --ink: #ecebe6; --muted: #9b988f; --line: #33322e; --card: #1f1f1d;
-    --stage-a: #2a2a27; --stage-b: #121211; color-scheme: dark;
-  }
-}
 * { box-sizing: border-box; }
-html, body { margin: 0; }
+html, body { margin: 0; height: 100%; }
 body {
   background: var(--bg); color: var(--ink);
-  font: 15px/1.45 "Archivo", system-ui, sans-serif;
-  min-height: 100vh; display: flex; flex-direction: column;
+  font: 13px/1.45 var(--mono); letter-spacing: .02em;
+  -webkit-font-smoothing: antialiased;
 }
-.top { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap; padding: 14px 20px 10px; }
-.brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; }
-.brand .mark { color: var(--accent); }
-.tag { margin: 0; color: var(--muted); }
+button { font: inherit; color: inherit; }
 
-.app { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 0 14px 14px; min-height: 0; }
-.stage {
-  position: relative; border-radius: var(--radius); overflow: hidden; min-height: 520px;
-  background: radial-gradient(120% 90% at 50% 35%, var(--stage-a), var(--stage-b));
+.app { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 14px; padding: 14px; }
+
+/* ------------------------------------------------------------------ ekran CRT */
+.crt {
+  position: relative; overflow: hidden; min-height: 560px; height: calc(100vh - 28px);
+  border-radius: 0;                                           /* wypukly kineskop */
+  background: radial-gradient(120% 95% at 50% 42%, var(--screen-hi) 0%, var(--screen) 55%, var(--bezel1) 100%);
+  box-shadow: 0 0 0 10px var(--bezel1), 0 0 0 11px var(--bezel2), inset 0 0 90px var(--inset), inset 0 0 18px rgba(255, 255, 255, .03);
 }
-#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-.loader { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; flex-direction: column;
-  align-items: center; gap: 8px; color: var(--muted); font: 12px "JetBrains Mono", monospace; transition: opacity .3s; pointer-events: none; }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; transition: filter .4s; }
+.crt.bw #c { filter: grayscale(1) contrast(1.08); }
+.crt-fx {                                                                /* linie skanowania + winieta + odblask */
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background:
+    linear-gradient(180deg, var(--glare), transparent 18%, transparent 82%, rgba(255, 255, 255, .025)),
+    radial-gradient(130% 100% at 50% 50%, transparent 58%, var(--vignette) 100%);
+  /* bez linii skanowania i migotania - model ma byc czysty (tylko odblask szkla i winieta przy krawedziach) */
+}
+@keyframes migotanie { 0%, 100% { opacity: 1; } 47% { opacity: .93; } 48% { opacity: 1; } 83% { opacity: .96; } }
+
+.crt-top, .crt-status { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 18px; padding: 0 34px; z-index: 2; text-transform: uppercase; }
+.crt-top { top: 26px; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 12px; font: 22px/1 var(--pix); letter-spacing: .08em; color: var(--ink); }
+.stripe { width: 44px; height: 14px; transform: skewX(-24deg); border-radius: 0;
+  background: linear-gradient(90deg, #d2462e 0 20%, #e6a23c 20% 40%, #f0d75a 40% 60%, #3fae7a 60% 80%, #3b7fd1 80%); opacity: .9; }
+.views { display: flex; gap: 4px; flex-wrap: wrap; }
+.views button { background: none; border: 0; padding: 4px 9px; cursor: pointer; font: 20px/1 var(--pix); letter-spacing: .06em; color: var(--muted); }
+.views button:hover, .views button:focus-visible { color: var(--ink); outline: none; }
+.views button.on { color: var(--ink); }
+.views button.on::before { content: "■ "; font-size: 13px; vertical-align: 3px; }
+
+.crt-title { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; text-transform: uppercase; }
+.crt-title .kicker { font: 18px/1 var(--pix); color: var(--muted); letter-spacing: .12em; }
+.crt-title .name { font: 600 15px/1.2 var(--mono); letter-spacing: .14em; }
+.crt-title .sub { font: 18px/1 var(--pix); color: var(--muted); letter-spacing: .1em; }
+
+.crt-status { bottom: 24px; justify-content: space-between; font: 20px/1 var(--pix); color: var(--muted); letter-spacing: .06em; }
+.przel { display: flex; gap: 16px; }
+.przel button { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: var(--muted); }
+.przel button:hover, .przel button:focus-visible { color: var(--ink); outline: none; }
+.przel button[aria-pressed="true"] { color: var(--ink); }
+
+/* pasek ladowania: napis + procent, pod spodem kreski (wczytane) i przerywana linia (reszta) */
+.loader { position: absolute; left: 34px; right: 34px; top: 50%; transform: translateY(-50%); z-index: 3; transition: opacity .3s; pointer-events: none;
+  font: 500 11px/1 var(--mono); letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
 .loader.hidden { opacity: 0; }
-.loader .bar { width: 200px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
-.loader i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .15s; }
-.views { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-.views button {
-  font: 600 12px "Archivo", sans-serif; padding: 6px 11px; border-radius: 99px; cursor: pointer;
-  border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink);
-}
-.views button:hover { border-color: var(--accent); }
-.hint { position: absolute; right: 12px; bottom: 10px; color: var(--muted); font: 11px "JetBrains Mono", monospace; }
+.ld-top { display: flex; justify-content: space-between; margin-bottom: 10px; }
+.ld-bar { --p: 0%; position: relative; height: 16px; }
+.ld-bar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); transition: width .15s;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1.5px, transparent 1.5px 5px); }
+.ld-bar::after { content: ""; position: absolute; left: calc(var(--p) + 10px); right: 0; top: 50%; height: 1px;
+  background: repeating-linear-gradient(90deg, var(--dim) 0 7px, transparent 7px 12px); }
+.crt .crt-title { transition: opacity .3s; }
+.crt.laduje .crt-title { opacity: 0; }
 
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
-  overflow-y: auto; max-height: calc(100vh - 120px); }
-.group { padding: 0 0 14px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
-.group h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
-.opts { display: grid; gap: 6px; }
-.opt {
-  display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 10px; text-align: left; cursor: pointer;
-  padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit;
-}
-.opt:hover { border-color: var(--muted); }
-.opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.opt .sw { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.18); }
-.opt .sw.icon { border-radius: 5px; background: var(--line); display: grid; place-items: center; font: 600 10px "JetBrains Mono", monospace; color: var(--muted); }
-.opt b { display: block; font-weight: 600; }
-.opt small { color: var(--muted); font-size: 12px; }
+/* ------------------------------------------------------------------ panel: menu terminala */
+.panel { height: calc(100vh - 28px); overflow-y: auto; padding: 22px 18px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 0;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.group { padding: 0 0 16px; margin: 0 0 16px; border-bottom: 1px dashed var(--line); }
+.group h3 { margin: 0 0 8px; font: 19px/1 var(--pix); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; font-weight: 400; }
+.group h3::before { content: "▸ "; color: var(--red-ink); }
+.opts { display: grid; gap: 2px; }
+.opt { display: grid; grid-template-columns: 16px 1fr; align-items: start; gap: 10px; text-align: left; cursor: pointer;
+  padding: 8px 10px; border: 1px solid transparent; border-radius: 0; background: transparent; }
+.opt:hover { background: var(--hover); }
+.opt:focus-visible { outline: 1px solid var(--muted); outline-offset: -1px; }
+.opt[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); }
+.opt[aria-pressed="true"] b::after { content: "  ◂"; color: var(--red-ink); }
+.opt .sw { width: 14px; height: 14px; margin-top: 2px; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+.opt .sw.icon { background: none; box-shadow: none; display: grid; place-items: center; font: 14px/1 var(--pix); color: var(--dim); width: 16px; }
+.opt b { display: block; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; font-size: 12.5px; }
+.opt small { display: block; color: var(--muted); font-size: 11.5px; letter-spacing: 0; }
+.opt .spec { display: block; margin-top: 3px; font: 11px/1.4 var(--mono); color: var(--spec); letter-spacing: 0; }
+.opt[aria-pressed="false"] .spec { color: var(--spec-dim); }
 .opt:disabled { opacity: .45; cursor: progress; }
+.group.off .opt { opacity: .35; cursor: not-allowed; }
 
-.summary h2 { font-size: 15px; margin: 0 0 8px; }
-.summary ul { list-style: none; padding: 0; margin: 0 0 12px; font-size: 13px; }
-.summary li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
-.summary li span:first-child { color: var(--muted); }
-.summary li span:last-child { text-align: right; }
-.share { width: 100%; padding: 10px; border-radius: 8px; border: 0; background: var(--accent); color: var(--accent-ink);
-  font: 600 14px "Archivo", sans-serif; cursor: pointer; }
+.summary h2 { margin: 4px 0 10px; font: 22px/1 var(--pix); letter-spacing: .1em; font-weight: 400; color: var(--ink); }
+.summary ul { list-style: none; padding: 0; margin: 0 0 14px; font-size: 12px; }
+.summary li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.summary li span:first-child { color: var(--muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: .06em; padding-top: 1px; }
+.summary li span:last-child em { display: block; font: 10.5px/1.4 var(--mono); font-style: normal; color: var(--spec-dim); }
+.share { width: 100%; padding: 12px; border-radius: 0; border: 1px solid var(--red); background: var(--red); color: #fff;
+  font: 20px/1 var(--pix); letter-spacing: .1em; cursor: pointer; }
+.share:hover { background: #a50d26; }
 .share:active { transform: translateY(1px); }
+.foot { margin: 18px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.5; }
 
-.foot { padding: 6px 20px 16px; color: var(--muted); font-size: 12px; max-width: 900px; }
+@media (prefers-reduced-motion: reduce) { .ld-bar::before { transition: none; } }
 
-@media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; padding: 0 16px 16px; }
-  .stage { min-height: 58vh; }
-  .panel { max-height: none; }
-  .top { padding: 12px 16px 8px; }
-  .hint { display: none; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; padding: 10px 16px 16px; }
+  .crt { height: 72vh; min-height: 440px; border-radius: 0; box-shadow: 0 0 0 6px var(--bezel1), 0 0 0 7px var(--bezel2), inset 0 0 70px var(--inset); }
+  .przel { gap: 10px; }
+  .panel { height: auto; overflow: visible; }
+  .crt-top { top: 18px; padding: 0 20px; flex-wrap: wrap; gap: 6px; }
+  .brand { font-size: 19px; }
+  .views button { font-size: 18px; padding: 3px 6px; }
+  .crt-status { bottom: 16px; padding: 0 20px; font-size: 17px; }
+  .crt-title { bottom: 48px; }
+  .loader { left: 20px; right: 20px; }
 }
+
+/* pasek statusu: bez zawijania; przy wezszym ekranie chowamy podpowiedz, na telefonie takze zrodlo */
+.crt-status > span, .crt-status button { white-space: nowrap; }
+
+@media (max-width: 900px) { #zrodlo { display: none; } .crt-status { font-size: 16px; } }
+
+/* logo bLMz (maska SVG - kolor jak tekst, dziala w obu motywach) */
+.brand .logo { display: inline-block; height: 15px; aspect-ratio: 165.74 / 28.06; background: currentColor;
+  -webkit-mask: url(logo.svg) no-repeat center / contain; mask: url(logo.svg) no-repeat center / contain; }
+@media (max-width: 900px) { .brand .logo { height: 13px; } }
