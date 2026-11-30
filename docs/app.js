@@ -11,10 +11,10 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
 // ------------------------------------------------------------------ katalog opcji
 const ROWERY = {
-  trek: { nazwa: 'Trek 830', opis: '1996, rama 21", widelec +30 mm, 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC', zrodlo: 'TREK',
+  trek: { nazwa: 'Trek 830', opis: '1996, rama 21", widelec +30 mm, 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC',
     spec: 'główka Ø36 · stery 1 1/8″ gwint · sztyca Ø26,6 · BSA 68 · HA 69,0° SA 71,9° · baza 1081',
     domyslne: { kierownica: 'cross', mostek: 'wpuszczany', mostekKolor: 'rama', hamulce: 'xtr', chwyty: 'pomarancz', opony: 'brazowe', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
-  terrago: { nazwa: 'Giant Terrago', opis: '~1993, rama 20", 1×9', nr: '002 · ~1993', tytul: 'GIANT TERRAGO', pod: 'CR-MO 4130 · RESTOMOD', zrodlo: 'GIANT',
+  terrago: { nazwa: 'Giant Terrago', opis: '~1993, rama 20", 1×9', nr: '002 · ~1993', tytul: 'GIANT TERRAGO', pod: 'CR-MO 4130 · RESTOMOD',
     spec: 'główka Ø33 · stery 1″ gwint · sztyca Ø30,0 · BSA 68 · HA 70,5° SA 73,5° · baza 1052',
     domyslne: { kierownica: 'jaskolka', mostek: 'ahead', mostekKolor: 'czarny', hamulce: 'czarne', chwyty: 'fiolet', opony: 'czarne', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
 };
@@ -283,13 +283,9 @@ document.querySelectorAll('.views button').forEach(b => b.addEventListener('clic
 }));
 document.querySelector('.views button[data-view="34"]').classList.add('on');
 
-// ------------------------------------------------------------------ ekran CRT: zegar, zrodlo, tytul, B&W, strzalki
-const elZegar = document.getElementById('zegar');
-const tik = () => { const d = new Date(); elZegar.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-tik(); setInterval(tik, 15000);
+// ------------------------------------------------------------------ ekran CRT: tytul, strzalki
 function ekran() {
   const r = ROWERY[stan.rower];
-  document.getElementById('zrodlo').textContent = 'ŹRÓDŁO: ' + r.zrodlo;
   document.getElementById('tytul-nr').textContent = r.nr;
   document.getElementById('tytul-nazwa').textContent = r.tytul;
   document.getElementById('tytul-opis').textContent = r.pod;
@@ -313,12 +309,7 @@ elTryb.addEventListener('click', () => {
   przyciski();
 });
 przyciski();
-const elBw = document.getElementById('bw');
-elBw.addEventListener('click', () => {
-  const on = elBw.getAttribute('aria-pressed') !== 'true';
-  elBw.setAttribute('aria-pressed', String(on)); elBw.textContent = on ? 'B&W [ON]' : 'B&W [OFF]';
-  stage.classList.toggle('bw', on);
-});
+
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input, textarea')) return;
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

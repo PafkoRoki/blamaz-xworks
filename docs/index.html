@@ -12,10 +12,7 @@
 <script>
   try { const t = localStorage.getItem('xbike-motyw'); if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=15">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -49,12 +46,9 @@
     <div class="loader" id="loader" role="status"><div class="ld-top"><span id="loadtxt">ŁADOWANIE</span><span id="loadpct">0</span></div><div class="ld-bar" id="loadbar"></div></div>
 
     <footer class="crt-status">
-      <span id="zegar">--:--</span>
-      <span id="zrodlo">ŹRÓDŁO: TREK</span>
       <span class="przel">
         <button id="cartoon" aria-pressed="false">CARTOON [OFF]</button>
         <button id="tryb" aria-pressed="false">JASNY [OFF]</button>
-        <button id="bw" aria-pressed="false">B&amp;W [OFF]</button>
       </span>
     </footer>
   </section>
@@ -73,6 +67,6 @@
   </aside>
 </main>
 
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body>
 </html>
