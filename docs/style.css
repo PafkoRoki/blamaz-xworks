@@ -152,5 +152,5 @@ button { font: inherit; color: inherit; }
 
 /* logo bLMz (maska SVG - kolor jak tekst, dziala w obu motywach) */
 .brand .logo { display: inline-block; height: 15px; aspect-ratio: 165.74 / 28.06; background: currentColor;
-  -webkit-mask: url(logo.svg) no-repeat center / contain; mask: url(logo.svg) no-repeat center / contain; }
+  -webkit-mask: url(logo.svg?v=2) no-repeat center / contain; mask: url(logo.svg?v=2) no-repeat center / contain; }
 @media (max-width: 900px) { .brand .logo { height: 13px; } }
