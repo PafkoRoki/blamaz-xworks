@@ -12,6 +12,8 @@ const doc = await io.read(inp);
 await doc.transform(weld());
 let n = 0, pom = 0;
 for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
+  // korby i zebatki: bez upraszczania (wagowane normalne z Blendera, uproszczenie robilo zmarszczki)
+  if (/^(Korba|Zebatka|Sruba_tarczy)/.test(mesh.getName())) { pom++; continue; }
   if (/^Guma_bok/.test(prim.getMaterial()?.getName() ?? '')) { pom++; continue; }
   simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: 0, error: Number(err) }); n++;
 }

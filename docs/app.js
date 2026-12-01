@@ -13,51 +13,53 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 const ROWERY = {
   trek: { nazwa: 'Trek 830', opis: '1996, rama 21", widelec +30 mm, 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC',
     spec: 'główka Ø36 · stery 1 1/8″ gwint · sztyca Ø26,6 · BSA 68 · HA 69,0° SA 71,9° · baza 1081',
-    domyslne: { kierownica: 'cross', mostek: 'wpuszczany', mostekKolor: 'rama', hamulce: 'xtr', klamki: 'oryginalne', chwyty: 'pomarancz', opony: 'brazowe', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
+    kokpitBaza: 'cross_wpuszczany',
+    domyslne: { kola: 'brak', kierownica: 'cross', mostek: 'brak', kierownicaKolor: 'oryginalny', mostekKolor: 'rama', hamulce: 'brak', klamki: 'oryginalne', chwyty: 'pomarancz', opony: 'brak', siodlo: 'brak', sztycaKolor: 'chrom', korba: 'brak', zebatka: '32', korbaKolor: 'szczotkowany' } },
   terrago: { nazwa: 'Giant Terrago', opis: '~1993, rama 20", 1×9', nr: '002 · ~1993', tytul: 'GIANT TERRAGO', pod: 'CR-MO 4130 · RESTOMOD',
     spec: 'główka Ø33 · stery 1″ gwint · sztyca Ø30,0 · BSA 68 · HA 70,5° SA 73,5° · baza 1052',
-    domyslne: { kierownica: 'jaskolka', mostek: 'ahead', mostekKolor: 'czarny', hamulce: 'czarne', klamki: 'oryginalne', chwyty: 'fiolet', opony: 'czarne', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
+    kokpitBaza: 'jaskolka_ahead',
+    domyslne: { kola: 'brak', kierownica: 'jaskolka', mostek: 'brak', kierownicaKolor: 'oryginalny', mostekKolor: 'czarny', hamulce: 'brak', klamki: 'oryginalne', chwyty: 'fiolet', opony: 'brak', siodlo: 'brak', sztycaKolor: 'chrom', korba: 'brak', zebatka: '32', korbaKolor: 'szczotkowany' } },
 };
 const GRUPY = [
   { id: 'rower', tytul: 'Rama', opcje: Object.entries(ROWERY).map(([id, r]) => ({ id, nazwa: r.nazwa, opis: r.opis, ikona: id === 'trek' ? 'TR' : 'GI', spec: r.spec })) },
-  { id: 'kierownica', tytul: 'Kierownica', opcje: [
-    { id: 'cross', nazwa: 'Cross z poprzeczką', opis: 'stal chromowana, wymiary założone (zdjęcie bez skali)', ikona: 'X',
-      spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 95 · tył 5° / góra 3° · poprzeczka Ø19' },
-    { id: 'miejska', nazwa: 'Miejska gięta', opis: 'srebrna, kształt ze zdjęcia użytkownika', ikona: 'U',
-      spec: 'szer. 610 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 18 · końce cofnięte 265' },
-    { id: 'jaskolka', nazwa: 'Jaskółka', opis: 'MTB riser z lat 90.', ikona: 'V',
-      spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 65 · tył 8° / góra 3°' },
-    { id: 'riser318', nazwa: 'Riser 31,8', opis: 'czarna, Twój model', ikona: '31',
-      spec: 'szer. 683 · zacisk Ø31,8 · chwyt Ø22,5 · wznios 40 · końce cofnięte 35 (≈6°)' } ] },
-  { id: 'mostek', tytul: 'Mostek', opcje: [
-    { id: 'wpuszczany', nazwa: 'Wpuszczany (quill)', opis: 'w stylu ABT, spawany TIG', ikona: 'Q',
-      spec: 'wysięg 150 · +6° · trzon Ø25,4 × 180 · zacisk kier. Ø25,4 × 36 · rura wysięgu Ø32' },
-    { id: 'ahead', nazwa: 'Ahead + adapter', opis: 'adapter z gwintowanego widelca, nakładka na 4 śruby', ikona: 'A',
-      spec: 'wysięg 100 · +7° · zacisk sterów Ø28,6 × 36 · zacisk kier. Ø25,4 × 40 · adapter: trzon Ø22,2 · podkładki 10+5+5' },
-    { id: 'ahead318', nazwa: 'Ahead 31,8 + adapter', opis: 'Twój model z top capem', ikona: '31',
-      spec: 'wysięg 87 · −5° · zacisk sterów Ø28,6 × 40 · zacisk kier. Ø31,8 × 45 · top cap Ø32,6 · podkładki 10+5+5' } ] },
-  { id: 'mostekKolor', tytul: 'Kolor mostka', opcje: [
-    { id: 'rama', nazwa: 'W kolorze ramy', opis: 'lakierowany razem z ramą', kolor: null },
-    { id: 'srebrny', nazwa: 'Srebrny', opis: 'satynowane aluminium', kolor: '#c9cbcf' },
-    { id: 'czarny', nazwa: 'Czarny', opis: 'anodowany mat', kolor: '#1b1b1d' } ] },
+  { id: 'kola', tytul: 'Koła', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'goła rama', ikona: '—' },
+    { id: 'srebrne', nazwa: 'Srebrne', opis: 'obręcze satynowane alu, bieżnia hamulca szczotkowana, piasty polerowane', kolor: '#c9cbcf',
+      spec: 'obręcz 26″ (559) × 25 · 36 szprych Ø2,0, 3-krzyż · szprychy 264,9 / 262,7–264,1' },
+    { id: 'czarne', nazwa: 'Czarne', opis: 'obręcze i piasty czarna anoda, bieżnia hamulca srebrna szczotkowana', kolor: '#151517',
+      spec: 'obręcz 26″ (559) × 25 · 36 szprych Ø2,0, 3-krzyż · szprychy 264,9 / 262,7–264,1' } ] },
+  { id: 'opony', tytul: 'Opony', tylkoGdy: s => s.kola !== 'brak', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'same obręcze', ikona: '—' },
+    { id: 'brazowe', nazwa: 'Billy Bonkers skinwall', opis: 'Schwalbe 26×2.1, brązowy bok', kolor: '#8a5a3a', spec: '26×2.1 (54-559) · Ø koła 667' },
+    { id: 'czarne', nazwa: 'Billy Bonkers blackwall', opis: 'Schwalbe 26×2.1, czarny bok, srebrne napisy', kolor: '#151515', spec: '26×2.1 (54-559) · Ø koła 667' } ] },
+  { id: 'korba', tytul: 'Korba', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'bez napędu (korby, łańcuch, przerzutka, pedały)', ikona: '—' },
+    { id: 'oryginalny', nazwa: 'Deore LX 5-ramienna', opis: 'zębatka 36T narrow-wide', ikona: 'LX',
+      spec: 'korby 175 · BCD 94/56 · kwadrat, oś 132,5 (BSA 68) · Q-factor 180 · łańcuch 108 og.' },
+    { id: 'nowy', nazwa: '4-śrubowa na kwadrat', opis: 'Twój model, zębatka do wyboru niżej', ikona: '104',
+      spec: 'korby 175 · BCD 104/64 · kwadrat (BSA 68) · Q-factor ok. 177' } ] },
+  { id: 'zebatka', tytul: 'Zębatka (korba 4-śrubowa)', tylkoGdy: s => s.korba === 'nowy', opcje: [
+    { id: '32', nazwa: '32T', opis: 'narrow-wide, 4 śruby', ikona: '32', spec: { trek: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 106 og. · 4,0 do widełki', terrago: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 104 og. · 4,0 do widełki' } },
+    { id: '34', nazwa: '34T', opis: 'narrow-wide, 4 śruby', ikona: '34', spec: { trek: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 106 og. · 3,4 do widełki', terrago: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 106 og. · 3,4 do widełki' } },
+    { id: '36', nazwa: '36T', opis: 'narrow-wide, 4 śruby', ikona: '36', spec: { trek: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 108 og. · 2,7 do widełki', terrago: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 106 og. · 2,6 do widełki' } },
+    { id: '38', nazwa: '38T', opis: 'narrow-wide, 4 śruby · najciaśniej przy widełce', ikona: '38', spec: { trek: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 108 og. · 1,8 do widełki', terrago: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 47,9 · łańcuch 108 og. · 1,8 do widełki' } } ] },
+  { id: 'korbaKolor', tytul: 'Kolor korby', tylkoGdy: s => s.korba !== 'brak', opcje: [
+    { id: 'czarna', nazwa: 'Czarna anoda', opis: 'satynowa', kolor: '#151517' },
+    { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3' },
+    { id: 'szczotkowany', nazwa: 'Srebrny szczotkowany', opis: 'satyna, jak Deore LX', kolor: '#c4c7cc' },
+    { id: 'xtr', nazwa: 'Szary „XTR”', opis: 'jak Shimano M950', kolor: '#7c7f86' } ] },
   { id: 'hamulce', tytul: 'Hamulce V-brake', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'bez hamulców', ikona: '—' },
     { id: 'xtr', nazwa: 'Szare „XTR”', opis: 'satynowe alu jak Shimano M950', kolor: '#7c7f86', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' },
     { id: 'czarne', nazwa: 'Czarne', opis: 'anodowane', kolor: '#18181a', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' },
     { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' } ] },
-  { id: 'klamki', tytul: 'Klamki hamulcowe', opcje: [
+  { id: 'klamki', tytul: 'Klamki hamulcowe', tylkoGdy: s => s.hamulce !== 'brak' && s.mostek !== 'brak', opcje: [
     { id: 'oryginalne', nazwa: 'Czarne ze srebrną dźwignią', opis: 'korpus anodowany, dźwignia polerowane alu', ikona: 'K',
       spec: 'obejma Ø22,2 · dźwignia 2-palcowa' },
     { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'korpus i dźwignia, lustrzany połysk', kolor: '#eef0f3',
       spec: 'obejma Ø22,2 · dźwignia 2-palcowa' } ] },
-  { id: 'chwyty', tytul: 'Chwyty lock-on', opcje: [
-    { id: 'pomarancz', nazwa: 'Pomarańczowe', opis: 'kolor obrysu naklejek Treka', kolor: '#c8743f', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
-    { id: 'fiolet', nazwa: 'Fioletowe', opis: 'jak pociągnięcia lakieru Terrago', kolor: '#5c2bc0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
-    { id: 'czarne', nazwa: 'Czarne', opis: 'guma mat', kolor: '#1a1a1a', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
-    { id: 'przezroczyste', nazwa: 'Półprzezroczyste', opis: 'fioletowy żel', kolor: '#a88ff0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' } ] },
-  { id: 'opony', tytul: 'Opony Billy Bonkers 26×2.1', opcje: [
-    { id: 'brazowe', nazwa: 'Brązowy bok', opis: 'skinwall', kolor: '#8a5a3a', spec: '26×2.1 (54-559) · Ø koła 667' },
-    { id: 'czarne', nazwa: 'Czarny bok', opis: 'blackwall, srebrne napisy', kolor: '#151515', spec: '26×2.1 (54-559) · Ø koła 667' } ] },
   { id: 'siodlo', tytul: 'Siodło i sztyca', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'bez sztycy', ikona: '—' },
     { id: 'oryginalne', nazwa: 'Klasyczne', opis: 'sztyca alu z jarzmem, odblask Blue Lug pod siodłem', ikona: 'S',
       spec: { trek: 'siodło dł. 275 · szyny Ø7, rozstaw 43 · sztyca Ø26,6, wsunięta 130', terrago: 'siodło dł. 275 · szyny Ø7, rozstaw 43 · sztyca Ø30,0, wsunięta 103' } },
     { id: 'nowe', nazwa: 'Sportowe z wycięciem', opis: 'Twój model, sztyca z setbackiem, bez odblasku', ikona: 'S2',
@@ -65,28 +67,63 @@ const GRUPY = [
     { id: 'wygodne', nazwa: 'Komfortowe na sprężynach', opis: 'elastomery, klasyczne jarzemko na świecę', ikona: 'K',
       spec: { trek: 'siodło 241 × 160 · świeca Ø22,2, dł. 251 · tulejka 22,2 → Ø26,6 (rama) · jarzemko obrócone o 18°',
               terrago: 'siodło 241 × 160 · świeca Ø22,2, dł. 252 · tulejka 22,2 → Ø30,0 (rama) · jarzemko obrócone o 16,5°' } } ] },
-  { id: 'sztycaKolor', tytul: 'Kolor sztycy', opcje: [
+  { id: 'sztycaKolor', tytul: 'Kolor sztycy', tylkoGdy: s => s.siodlo !== 'brak', opcje: [
     { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3' },
     { id: 'szczotkowany', nazwa: 'Srebrny szczotkowany', opis: 'satyna', kolor: '#c4c7cc' },
     { id: 'czarna', nazwa: 'Czarna anoda', opis: 'satynowa', kolor: '#151517' } ] },
-  { id: 'korba', tytul: 'Korba', opcje: [
-    { id: 'oryginalny', nazwa: 'Deore LX 5-ramienna', opis: 'zębatka 36T narrow-wide', ikona: 'LX',
-      spec: 'korby 175 · BCD 94/56 · kwadrat, oś 132,5 (BSA 68) · Q-factor 180 · łańcuch 108 og.' },
-    { id: 'nowy', nazwa: '4-śrubowa na kwadrat', opis: 'Twój model, zębatka do wyboru niżej', ikona: '104',
-      spec: 'korby 175 · BCD 104/64 · kwadrat (BSA 68) · Q-factor ok. 177' } ] },
-  { id: 'zebatka', tytul: 'Zębatka (korba 4-śrubowa)', tylkoGdy: ['korba', 'nowy'], opcje: [
-    { id: '32', nazwa: '32T', opis: 'narrow-wide, 4 śruby', ikona: '32', spec: { trek: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · ponad 6 do widełki', terrago: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 104 og. · ponad 6 do widełki' } },
-    { id: '34', nazwa: '34T', opis: 'narrow-wide, 4 śruby', ikona: '34', spec: { trek: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,7 do widełki', terrago: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,7 do widełki' } },
-    { id: '36', nazwa: '36T', opis: 'narrow-wide, 4 śruby', ikona: '36', spec: { trek: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 3,2 do widełki', terrago: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,1 do widełki' } },
-    { id: '38', nazwa: '38T', opis: 'narrow-wide, 4 śruby · najciaśniej przy widełce', ikona: '38', spec: { trek: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 2,6 do widełki', terrago: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 2,6 do widełki' } } ] },
-  { id: 'korbaKolor', tytul: 'Kolor korby', opcje: [
-    { id: 'czarna', nazwa: 'Czarna anoda', opis: 'satynowa', kolor: '#151517' },
-    { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3' },
-    { id: 'szczotkowany', nazwa: 'Srebrny szczotkowany', opis: 'satyna, jak Deore LX', kolor: '#c4c7cc' },
-    { id: 'xtr', nazwa: 'Szary „XTR”', opis: 'jak Shimano M950', kolor: '#7c7f86' } ] },
+  { id: 'mostek', tytul: 'Mostek', opcje: [
+    { id: 'brak', nazwa: 'Brak', opis: 'bez kokpitu (mostek, kierownica, chwyty)', ikona: '—' },
+    { id: 'wpuszczany', nazwa: 'Wpuszczany (quill)', opis: 'w stylu ABT, spawany TIG', ikona: 'Q',
+      spec: 'wysięg 150 · +6° · trzon Ø25,4 × 180 · zacisk kier. Ø25,4 × 36 · rura wysięgu Ø32' },
+    { id: 'ahead', nazwa: 'Ahead + adapter', opis: 'adapter z gwintowanego widelca, nakładka na 4 śruby', ikona: 'A',
+      spec: 'wysięg 100 · +7° · zacisk sterów Ø28,6 × 36 · zacisk kier. Ø25,4 × 40 · adapter: trzon Ø22,2 · podkładki 10+5+5' },
+    { id: 'ahead318', nazwa: 'Ahead 31,8 + adapter', opis: 'Twój model z top capem', ikona: '31',
+      spec: 'wysięg 87 · −5° · zacisk sterów Ø28,6 × 40 · zacisk kier. Ø31,8 × 45 · top cap Ø32,6 · podkładki 10+5+5' },
+    { id: 'fomotor', nazwa: 'FOMOTOR 60 mm', opis: 'ahead 7°, model GrabCAD, nakładka na 4 śruby', ikona: 'F',
+      spec: 'wysięg 60 · ok. +6° · zacisk sterów Ø28,6 × 40 · zacisk kier. Ø25,4 × 42 · adapter: trzon Ø22,2 · podkładki 10+5+5' } ] },
+  { id: 'kierownica', tytul: 'Kierownica', tylkoGdy: s => s.mostek !== 'brak', opcje: [
+    { id: 'cross', nazwa: 'Cross z poprzeczką', opis: 'stal chromowana, wymiary założone (zdjęcie bez skali)', ikona: 'X',
+      spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 95 · tył 5° / góra 3° · poprzeczka Ø19' },
+    { id: 'miejska', nazwa: 'Miejska gięta', opis: 'srebrna, kształt ze zdjęcia użytkownika', ikona: 'U',
+      spec: 'szer. 610 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 18 · końce cofnięte 265' },
+    { id: 'jaskolka', nazwa: 'Jaskółka', opis: 'MTB riser z lat 90.', ikona: 'V',
+      spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 65 · tył 8° / góra 3°' },
+    { id: 'riser318', nazwa: 'Riser 31,8', opis: 'czarna, Twój model', ikona: '31',
+      spec: 'szer. 683 · zacisk Ø31,8 · chwyt Ø22,5 · wznios 40 · końce cofnięte 35 (≈6°)' },
+    { id: 'bmx', nazwa: 'BMX / cruiser', opis: 'chrom, model GrabCAD (trzon odcięty)', ikona: 'B',
+      spec: 'szer. 546 · rura Ø22,2 (w zacisku 25,4 tulejka redukcyjna) · wznios 51 · końce cofnięte 25' } ] },
+  { id: 'kierownicaKolor', tytul: 'Kolor kierownicy', tylkoGdy: s => s.mostek !== 'brak', opcje: [
+    { id: 'oryginalny', nazwa: 'Oryginalny', opis: 'jak dana kierownica (chrom, srebro albo czerń)', ikona: 'O' },
+    { id: 'anoda', nazwa: 'Czarna anoda', opis: 'satyna', kolor: '#18181a' },
+    { id: 'mat', nazwa: 'Czarny mat', opis: 'głęboki mat', kolor: '#0b0b0c' },
+    { id: 'szczotkowana', nazwa: 'Srebrna szczotkowana', opis: 'satyna', kolor: '#c4c7cc' },
+    { id: 'srebrna', nazwa: 'Srebrna', opis: 'polerowane aluminium', kolor: '#e4e6ea' },
+    { id: 'biala', nazwa: 'Biała', opis: 'lakier połysk', kolor: '#f2f1ec' } ] },
+  { id: 'mostekKolor', tytul: 'Kolor mostka', tylkoGdy: s => s.mostek !== 'brak', opcje: [
+    { id: 'rama', nazwa: 'W kolorze ramy', opis: 'lakierowany razem z ramą', kolor: null },
+    { id: 'srebrny', nazwa: 'Srebrny', opis: 'satynowane aluminium', kolor: '#c9cbcf' },
+    { id: 'czarny', nazwa: 'Czarny', opis: 'anodowany mat', kolor: '#1b1b1d' } ] },
+  { id: 'chwyty', tytul: 'Chwyty lock-on', tylkoGdy: s => s.mostek !== 'brak', opcje: [
+    { id: 'pomarancz', nazwa: 'Pomarańczowe', opis: 'kolor obrysu naklejek Treka', kolor: '#c8743f', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'fiolet', nazwa: 'Fioletowe', opis: 'jak pociągnięcia lakieru Terrago', kolor: '#5c2bc0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'czarne', nazwa: 'Czarne', opis: 'guma mat', kolor: '#1a1a1a', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'przezroczyste', nazwa: 'Fioletowy żel', opis: 'półprzezroczyste', kolor: '#a88ff0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'bezbarwne', nazwa: 'Przezroczyste', opis: 'bezbarwny żel', kolor: '#e6edf0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'neon', nazwa: 'Zielony neon', opis: 'guma fluo', kolor: '#4dff1f', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'zolte', nazwa: 'Żółte', opis: 'guma mat', kolor: '#f2c414', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
+    { id: 'niebieskie', nazwa: 'Niebieskie', opis: 'guma mat', kolor: '#2a6fd6', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' } ] }
 ];
 // kierownica 31,8 i mostek 31,8 tylko razem (inne kierownice maja zacisk 25,4)
-const PARA_318 = { kierownica: ['riser318', 'mostek', 'ahead318'], mostek: ['ahead318', 'kierownica', 'riser318'] };
+// kierownice pasujace do mostka (srednica zacisku; BMX 22,2 w zacisku 25,4 z tulejka redukcyjna)
+const K254 = ['cross', 'miejska', 'jaskolka', 'bmx'];
+const KOMPAT = { wpuszczany: K254, ahead: K254, fomotor: K254, ahead318: ['riser318'] };
+const pasuje = (s, k) => (KOMPAT[s.mostek] ?? []).includes(k);
+function dopasujKierownice(s) {
+  if (s.mostek === 'brak' || pasuje(s, s.kierownica)) return;
+  const pref = ROWERY[s.rower].domyslne.kierownica;
+  s.kierownica = pasuje(s, pref) ? pref : KOMPAT[s.mostek][0];
+}
+const aktywna = g => !g.tylkoGdy || g.tylkoGdy(stan);
 const nazwaOpcji = (g, o) => GRUPY.find(x => x.id === g).opcje.find(x => x.id === o)?.nazwa ?? o;
 // wymiary (mm) opcji: tekst albo { trek, terrago }, gdy zaleza od ramy
 const specOpcji = (o, rower = stan.rower) => !o.spec ? '' : (typeof o.spec === 'string' ? o.spec : o.spec[rower] ?? '');
@@ -100,7 +137,7 @@ function stanZAdresu() {
     const v = p.get(g.id); if (v && g.opcje.some(o => o.id === v)) s[g.id] = v;
     if (!g.opcje.some(o => o.id === s[g.id])) s[g.id] = g.opcje[0].id;      // brak domyslnej -> pierwsza opcja
   }
-  if ((s.kierownica === 'riser318') !== (s.mostek === 'ahead318')) { s.kierownica = 'riser318'; s.mostek = 'ahead318'; }   // para 31,8
+  dopasujKierownice(s);
   return s;
 }
 let stan = stanZAdresu();
@@ -164,7 +201,7 @@ new ResizeObserver(resize).observe(stage);
 
 // ------------------------------------------------------------------ ladowanie (z pamiecia podreczna)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const WERSJA_MODELI = 7;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
+const WERSJA_MODELI = 8;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
 const cache = new Map(), wLocie = new Map();
 const elLoader = document.getElementById('loader'), elTxt = document.getElementById('loadtxt');
 const elPct = document.getElementById('loadpct'), elBar = document.getElementById('loadbar');
@@ -189,12 +226,18 @@ const MAT = {
   chwyty: {
     pomarancz: std('#c8743f', 0, 0.62), fiolet: std('#5c2bc0', 0, 0.62), czarne: std('#1a1a1a', 0, 0.7),
     przezroczyste: new THREE.MeshPhysicalMaterial({ color: '#b9a3ff', metalness: 0, roughness: 0.3, transmission: 0.7, thickness: 0.02, ior: 1.45 }),
+    bezbarwne: new THREE.MeshPhysicalMaterial({ color: '#f4f8fa', metalness: 0, roughness: 0.22, transmission: 0.85, thickness: 0.02, ior: 1.45 }),
+    neon: std('#45f51a', 0, 0.55, { emissive: new THREE.Color('#1f8f08'), emissiveIntensity: 0.6 }),
+    zolte: std('#f2c414', 0, 0.6), niebieskie: std('#2a6fd6', 0, 0.6),
   },
+  kierownica: { anoda: std('#141416', 0.55, 0.4), mat: std('#0b0b0c', 0.05, 0.9), szczotkowana: std('#cfd2d7', 1, 0.33),
+                srebrna: std('#e6e8ec', 1, 0.14), biala: std('#f2f1ec', 0, 0.3) },
   hamulce: { xtr: std('#7c7f86', 1, 0.42), czarne: std('#141416', 0.5, 0.48), chrom: std('#f2f4f7', 1, 0.04) },
   klamkiChrom: std('#f2f4f7', 1, 0.04),
   mostek: { srebrny: std('#cfd1d5', 1, 0.26), czarny: std('#141416', 0.5, 0.48) },
   korba: { czarna: std('#141416', 0.55, 0.4), chrom: std('#f2f4f7', 1, 0.04), szczotkowany: std('#cfd2d7', 1, 0.33), xtr: std('#7c7f86', 1, 0.42) },
   sztyca: { chrom: std('#f2f4f7', 1, 0.04), szczotkowany: std('#cfd2d7', 1, 0.33), czarna: std('#141416', 0.55, 0.4) },
+  kola: { czarne: std('#141416', 0.55, 0.42) }, bieznia: std('#cfd2d7', 1, 0.33),   // czarna anoda / szczotkowane alu
   sruby: std('#c9ccd1', 1, 0.33),                          // wszystkie sruby: srebrne szczotkowane
 };
 const czyMostek = n => /^Mostek(_nakladka|_spoina|_klin)?/.test(n) && !/sruba|nakretka|zaslepka/.test(n);
@@ -215,21 +258,49 @@ function materialRamy() {
   return std('#111014', 0.1, 0.28);
 }
 
+// budowa od gołej ramy: części widoczne dopiero po wybraniu (koła/opony/kaseta w bazie, hamulce i klamki w kokpicie)
+function widocznosc() {
+  const kola = stan.kola !== 'brak', opony = kola && stan.opony !== 'brak';
+  if (baza) baza.traverse(o => {
+    if (!o.isMesh) return; const n = nazwaObiektu(o);
+    if (/^Kolo_/.test(n)) o.visible = /opona/.test(n) ? opony : kola;
+    else if (/^Kaseta_/.test(n)) o.visible = kola;
+    else if (n === 'Suport_os') o.visible = stan.korba !== 'brak';
+  });
+  const ham = stan.hamulce !== 'brak', kier = stan.mostek !== 'brak';
+  if (kokpit) kokpit.traverse(o => {
+    if (!o.isMesh) return; const n = nazwaObiektu(o);
+    o.visible = /^(Hamulec|Kolanko)_/.test(n) ? ham : /^Klamka_/.test(n) ? ham && kier : kier;
+  });
+}
 function zastosujKolory() {
+  widocznosc();
   if (kokpit) kokpit.traverse(o => {
     if (!o.isMesh) return;
     const n = nazwaObiektu(o), mn = o.userData.matOrig ?? (o.userData.matOrig = o.material.name);
     if (czyChwyt(n)) o.material = MAT.chwyty[stan.chwyty];
+    else if (/^Kierownica(_poprzeczka)?$/.test(n)) {                       // kolor kierownicy (tulejka redukcyjna bez zmian)
+      o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);
+      o.material = MAT.kierownica[stan.kierownicaKolor] ?? o.userData.matPierw;
+    }
     else if (/^Klamka_[LP]_(korpus|dzwignia)$/.test(n)) {
       o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);   // oryginal z modelu
       o.material = stan.klamki === 'chrom' ? MAT.klamkiChrom : o.userData.matPierw;
     }
-    else if (mn === 'Hamulec_XTR_szary') o.material = MAT.hamulce[stan.hamulce];
+    else if (mn === 'Hamulec_XTR_szary') o.material = MAT.hamulce[stan.hamulce] ?? o.material;
     else if (czyMostek(n)) o.material = stan.mostekKolor === 'rama' ? materialRamy() : MAT.mostek[stan.mostekKolor];
   });
   if (naped) naped.traverse(o => { if (o.isMesh && czyKorba(nazwaObiektu(o))) o.material = MAT.korba[stan.korbaKolor]; });
   if (siodlo) siodlo.traverse(o => { if (o.isMesh && czySztyca(nazwaObiektu(o))) o.material = MAT.sztyca[stan.sztycaKolor]; });
   root.traverse(o => { if (o.isMesh && czySruba(nazwaObiektu(o))) o.material = MAT.sruby; });
+  if (baza) baza.traverse(o => {      // kola: bieznia hamulca zawsze srebrna szczotkowana; czarne = obrecze i piasty czarna anoda
+    if (!o.isMesh) return;
+    const mn = o.userData.matOrig ?? (o.userData.matOrig = o.material.name);
+    if (!['Obrecz_alu', 'Obrecz_bieznia_hamulca', 'Piasta_alu_polerowana'].includes(mn)) return;
+    o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);
+    if (mn === 'Obrecz_bieznia_hamulca') o.material = MAT.bieznia;
+    else o.material = stan.kola === 'czarne' ? MAT.kola.czarne : o.userData.matPierw;
+  });
   stylModelu();
   if (baza) baza.traverse(o => {
     if (!o.isMesh) return;
@@ -249,15 +320,18 @@ async function zbuduj() {
   const nr = ++ladowanie;
   ustawPrzyciski(true);
   try {
-    const pliki = [`modele/baza_${stan.rower}.glb`, `modele/kokpit_${stan.rower}_${stan.kierownica}_${stan.mostek}.glb`,
-                   `modele/siodlo_${stan.rower}_${stan.siodlo}.glb`, `modele/${plikNapedu()}.glb`];
-    const post = pliki.map(u => cache.has(u) ? 1 : 0);
+    // goła rama + tylko założone części; hamulce siedzą w pliku kokpitu (bez kierownicy: kokpit bazowy, widoczne same hamulce)
+    const kok = stan.mostek !== 'brak' ? `${stan.kierownica}_${stan.mostek}` : stan.hamulce !== 'brak' ? ROWERY[stan.rower].kokpitBaza : null;
+    const pliki = [`modele/baza_${stan.rower}.glb`, kok && `modele/kokpit_${stan.rower}_${kok}.glb`,
+                   stan.siodlo !== 'brak' && `modele/siodlo_${stan.rower}_${stan.siodlo}.glb`, stan.korba !== 'brak' && `modele/${plikNapedu()}.glb`];
+    const post = pliki.map(u => !u || cache.has(u) ? 1 : 0);
     const odswiez = () => { if (nr === ladowanie) pokazPostep(post.reduce((a, b) => a + b, 0) / post.length); };
     if (post.some(x => x < 1)) { elTxt.textContent = 'ŁADOWANIE'; odswiez(); elLoader.classList.remove('hidden'); stage.classList.add('laduje'); }
     const [b, k, sd, np] = await Promise.all(pliki.map((u, i) =>
-      wczytaj(u, f => { post[i] = f; odswiez(); }).then(x => { post[i] = 1; odswiez(); return x; })));
+      u ? wczytaj(u, f => { post[i] = f; odswiez(); }).then(x => { post[i] = 1; odswiez(); return x; }) : null));
     if (nr !== ladowanie) return;
-    root.clear(); root.add(b, k, sd, np); baza = b; kokpit = k; naped = np; siodlo = sd;
+    root.clear(); for (const x of [b, k, sd, np]) if (x) root.add(x);
+    baza = b; kokpit = k ?? null; naped = np ?? null; siodlo = sd ?? null;
     zastosujKolory();
     if (pierwszy) { ustawWidok('34', false); pierwszy = false; }
     ground.position.y = new THREE.Box3().setFromObject(b).min.y + 0.0005;
@@ -268,7 +342,8 @@ async function zbuduj() {
   // dociagnij w tle pozostale kokpity tego roweru
   const reszta = [];
   for (const g of ['cross', 'miejska', 'jaskolka']) for (const m of ['wpuszczany', 'ahead']) reszta.push(`kokpit_${stan.rower}_${g}_${m}`);
-  reszta.push(`kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
+  reszta.push(...['cross', 'miejska', 'jaskolka', 'bmx'].map(k => `kokpit_${stan.rower}_${k}_fomotor`), `kokpit_${stan.rower}_bmx_wpuszczany`, `kokpit_${stan.rower}_bmx_ahead`,
+              `kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
               `naped_${stan.rower}_oryginalny`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
   for (const n of reszta) setTimeout(() => wczytaj(`modele/${n}.glb`).catch(() => {}), 1500);
 }
@@ -333,14 +408,27 @@ addEventListener('keydown', e => {
 
 // ------------------------------------------------------------------ panel
 const elGroups = document.getElementById('groups'), elSum = document.getElementById('summary');
+// grupy startowo zwiniete; rozwiniete zapamietane w przegladarce
+let rozwiniete = new Set();
+try { rozwiniete = new Set(JSON.parse(localStorage.getItem('xbike-rozwiniete') || '[]')); } catch { }
+function przelaczGrupe(id) {
+  rozwiniete.has(id) ? rozwiniete.delete(id) : rozwiniete.add(id);
+  try { localStorage.setItem('xbike-rozwiniete', JSON.stringify([...rozwiniete])); } catch { }
+  rysujPanel();
+}
 function rysujPanel() {
   elGroups.innerHTML = '';
   for (const g of GRUPY) {
     const d = document.createElement('div'); d.className = 'group';
-    const off = g.tylkoGdy && stan[g.tylkoGdy[0]] !== g.tylkoGdy[1];
+    const off = !aktywna(g);
     if (off) d.classList.add('off');
-    d.innerHTML = `<h3>${g.tytul}</h3><div class="opts"></div>`;
+    const zw = !rozwiniete.has(g.id); if (zw) d.classList.add('zwinieta');
+    d.innerHTML = `<h3><button type="button" class="zwin" aria-expanded="${!zw}" aria-controls="opts-${g.id}">` +
+      `<span class="t">${g.tytul}</span><span class="wybor">${nazwaOpcji(g.id, stan[g.id])}</span></button></h3>` +
+      `<div class="opts" id="opts-${g.id}"${zw ? ' hidden' : ''}></div>`;
+    d.querySelector('.zwin').addEventListener('click', () => przelaczGrupe(g.id));
     for (const o of g.opcje) {
+      if (g.id === 'kierownica' && !pasuje(stan, o.id)) continue;
       const b = document.createElement('button'); b.className = 'opt'; b.type = 'button';
       b.setAttribute('aria-pressed', String(stan[g.id] === o.id));
       const sw = o.kolor ? `<span class="sw" style="background:${o.kolor}"></span>`
@@ -353,7 +441,7 @@ function rysujPanel() {
     }
     elGroups.append(d);
   }
-  elSum.innerHTML = GRUPY.filter(g => !(g.tylkoGdy && stan[g.tylkoGdy[0]] !== g.tylkoGdy[1])).map(g => {
+  elSum.innerHTML = GRUPY.filter(g => aktywna(g) && stan[g.id] !== 'brak').map(g => {
     const o = g.opcje.find(x => x.id === stan[g.id]), sp = o ? specOpcji(o) : '';
     return `<li><span>${g.tytul}</span><span>${nazwaOpcji(g.id, stan[g.id])}${sp ? `<em>${sp}</em>` : ''}</span></li>`;
   }).join('');
@@ -371,15 +459,10 @@ function wybierz(g, v) {
     const stare = stan[g]; stan[g] = v;
     if (g === 'korba') stan.korbaKolor = v === 'nowy' ? 'czarna' : 'szczotkowany';
     if (g === 'siodlo') stan.sztycaKolor = v === 'nowe' ? 'czarna' : 'chrom';
-    const para = PARA_318[g];
-    if (para && v === para[0]) stan[para[1]] = para[2];                                   // 31,8 -> druga czesc tez 31,8
-    else if (para && stare === para[0]) {                                                  // wyjscie z 31,8
-      const dom = ROWERY[stan.rower].domyslne[para[1]];
-      stan[para[1]] = dom === para[2] ? GRUPY.find(x => x.id === para[1]).opcje[0].id : dom;
-    }
+    if (g === 'mostek') dopasujKierownice(stan);                                          // kierownica pasujaca do mostka
   }
   zapiszAdres(); rysujPanel(); ekran();
-  if (['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].includes(g)) zbuduj(); else zastosujKolory();
+  if (['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka', 'hamulce'].includes(g)) zbuduj(); else zastosujKolory();
 }
 document.getElementById('share').addEventListener('click', async e => {
   zapiszAdres();
