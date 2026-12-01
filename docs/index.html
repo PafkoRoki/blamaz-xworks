@@ -12,7 +12,7 @@
 <script>
   try { const t = localStorage.getItem('xbike-motyw'); if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -55,6 +55,7 @@
   </section>
 
   <aside class="panel" id="panel" aria-label="Konfiguracja">
+    <button class="share losuj" id="losuj" type="button">⚄ LOSOWY BUILD</button>
     <div id="groups"></div>
     <div class="summary">
       <h2>TWÓJ BUILD</h2>
@@ -68,6 +69,6 @@
   </aside>
 </main>
 
-<script type="module" src="app.js?v=46"></script>
+<script type="module" src="app.js?v=49"></script>
 </body>
 </html>

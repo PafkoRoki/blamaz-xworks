@@ -142,6 +142,8 @@ button { font: inherit; color: inherit; }
   font: 700 12px/1 var(--sans); letter-spacing: .1em; cursor: pointer; }
 .share:hover { background: #a50d26; }
 .share:active { transform: translateY(1px); }
+.losuj { margin: 0 0 14px; background: transparent; color: var(--red); }
+.losuj:hover { background: var(--red); color: #fff; }
 .foot { margin: 18px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.5; }
 
 @media (prefers-reduced-motion: reduce) { .ld-bar::before { transition: none; } }

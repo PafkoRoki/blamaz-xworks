@@ -13,7 +13,7 @@ await doc.transform(weld());
 let n = 0, pom = 0;
 for (const mesh of doc.getRoot().listMeshes()) for (const prim of mesh.listPrimitives()) {
   // korby, zebatki, sztyce, rury ramy: bez upraszczania (zmarszczki, splaszczone rury)
-  if (/^(Korba|Zebatka|Sruba_tarczy|Sztyca|Rura_)/.test(mesh.getName())) { pom++; continue; }   // + sztyce i rury ramy (uproszczenie splaszczalo rure, sztyca wychodzila na wierzch)
+  if (/^(Korba|Zebatka|Sruba_tarczy|Sztyca|Rura_|Kolo_.*_opona_dth)/.test(mesh.getName())) { pom++; continue; }   // + sztyce i rury ramy (uproszczenie splaszczalo rure, sztyca wychodzila na wierzch)
   if (/^Guma_bok/.test(prim.getMaterial()?.getName() ?? '')) { pom++; continue; }
   simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: 0, error: Number(err) }); n++;
 }
