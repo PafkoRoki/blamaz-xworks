@@ -292,6 +292,11 @@ function zastosujKolory() {
   });
   if (naped) naped.traverse(o => { if (o.isMesh && czyKorba(nazwaObiektu(o))) o.material = MAT.korba[stan.korbaKolor]; });
   if (siodlo) siodlo.traverse(o => { if (o.isMesh && czySztyca(nazwaObiektu(o))) o.material = MAT.sztyca[stan.sztycaKolor]; });
+  // siodlo klasyczne: podzial pokrycie/skorupa w modelu przecina wierzch siodla po skosie (dwa odcienie) -> jeden material
+  if (siodlo) {
+    let pokr = null; siodlo.traverse(o => { if (o.isMesh && (o.userData.matOrig ?? (o.userData.matOrig = o.material.name)) === 'Siodlo_pokrycie') pokr = o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material); });
+    if (pokr) siodlo.traverse(o => { if (o.isMesh && (o.userData.matOrig ?? (o.userData.matOrig = o.material.name)) === 'Siodlo_skorupa') o.material = pokr; });
+  }
   root.traverse(o => { if (o.isMesh && czySruba(nazwaObiektu(o))) o.material = MAT.sruby; });
   if (baza) baza.traverse(o => {      // kola: bieznia hamulca zawsze srebrna szczotkowana; czarne = obrecze i piasty czarna anoda
     if (!o.isMesh) return;
@@ -335,6 +340,8 @@ async function zbuduj() {
     zastosujKolory();
     if (pierwszy) { ustawWidok('34', false); pierwszy = false; }
     ground.position.y = new THREE.Box3().setFromObject(b).min.y + 0.0005;
+    przygotujOdblask(siodlo); pchnijOdblask(1);             // trojkat na gumce: zmiana czesci lekko rusza rowerem
+    rozstrzel();                                              // nowe czesci od razu w biezacym stanie rozstrzelenia
   } catch (e) {
     elTxt.textContent = 'BŁĄD ŁADOWANIA'; console.error(e); return;
   } finally { if (nr === ladowanie) ustawPrzyciski(false); }
@@ -472,6 +479,134 @@ document.getElementById('share').addEventListener('click', async e => {
 });
 addEventListener('hashchange', () => { const s = stanZAdresu(); const geo = ['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].some(k => s[k] !== stan[k]); stan = s; rysujPanel(); ekran(); geo ? zbuduj() : zastosujKolory(); });
 
+// ------------------------------------------------------------------ widok rozstrzelony (explode)
+// Kazda czesc (wezel GLB) odjezdza w swoja strone: kola na boki ramy, opony z obreczy, naped na zewnatrz, siodlo w gore,
+// kokpit w gore, chwyty i klamki na boki, hamulce od bossow. Rama zostaje. (three: x przod, y gora, z = prawa strona)
+let explode = false, expT = 0;
+const elExpl = document.getElementById('explode');
+function kierunek(n, c) {
+  const bok = Math.sign(c.z) || 1, W = (x, y, z) => new THREE.Vector3(x, y, z);
+  if (/^Kolo_przednie/.test(n)) return /opona/.test(n) ? W(0.32, 0, -0.17) : W(0.32, 0, 0);
+  if (/^Kolo_tylne/.test(n)) return /opona/.test(n) ? W(-0.32, 0, -0.17) : W(-0.32, 0, 0);
+  if (/^Kaseta_/.test(n)) return W(-0.32, 0, 0.14);
+  if (/^(Korba|Zebatka|Sruba_tarczy|Lancuch|Apex1|Pedal|Suport_os)/.test(n)) return W(0, -0.05, bok * 0.24);
+  if (/^(Sztyca|Siodlo|Odblask)/.test(n)) return W(-0.07, 0.27, 0);
+  if (/^Chwyt_/.test(n)) return W(0.06, 0.24, bok * 0.13);
+  if (/^Klamka_/.test(n)) return W(0.06, 0.24, bok * 0.07);
+  if (/^(Hamulec_przod|Kolanko_przod)/.test(n)) return W(0.15, 0, bok * 0.11);
+  if (/^(Hamulec_tyl|Kolanko_tyl)/.test(n)) return W(-0.15, 0, bok * 0.11);
+  if (/^(Mostek(?!_(gorny|dolny))|Kierownica|Adapter|Podkladka|Top_cap)/.test(n)) return W(0.06, 0.24, 0);
+  return null;
+}
+function rozstrzel() {
+  const k = expT * expT * (3 - 2 * expT);                    // gladki start i koniec
+  for (const r of [baza, kokpit, naped, siodlo]) {
+    if (!r) continue;
+    for (const o of r.children) {
+      if (!o.userData.exp) {
+        const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+        o.userData.exp = { p0: o.position.clone(), d: kierunek(o.name, c) };
+      }
+      const e = o.userData.exp; if (e.d) o.position.copy(e.p0).addScaledVector(e.d, k);
+    }
+  }
+}
+function przyciskExplode() { elExpl.setAttribute('aria-pressed', String(explode)); elExpl.textContent = explode ? 'EXPLODE [ON]' : 'EXPLODE [OFF]'; }
+elExpl.addEventListener('click', () => {
+  explode = !explode; przyciskExplode();
+  // kamera odsuwa sie przy rozstrzeleniu (czesci wychodza poza kadr) i wraca przy skladaniu
+  const d = camera.position.clone().sub(controls.target).multiplyScalar(explode ? 1.4 : 1 / 1.4);
+  Object.assign(tween, { t: 0, p0: camera.position.clone(), c0: controls.target.clone(), p1: controls.target.clone().add(d), c1: controls.target.clone() });
+});
+
+
+// ------------------------------------------------------------------ odblask Blue Lug: wahadlo na gumce (fizyka)
+// Stoper, tasma i trojkat bujaja sie jako calosc wokol gory stopera (2 osie); petla gumki na szynach stoi. Pobudzenie: przeciaganie mysza/palcem oraz ruch siodla (EXPLODE, zmiana czesci).
+const G = 9.81, BUJ = { c: 1.1 };                          // tlumienie wahadla
+let wah = null;                                            // { grupa, linka, reszta[], L, Lg, ax, az, vx, vz, st, vs, p1, p2, dt1 }
+function przygotujOdblask(sd) {
+  if (!sd) { wah = null; return; }
+  if (sd.userData.wah) { wah = sd.userData.wah; return; }
+  // Petla gumki (Odblask_linka) na szynach stoi. Wahadlo: stoper z guzikiem, niebieska tasma i trojkat z szwami,
+  // obrot wokol gory stopera (tam gumka wchodzi w stoper).
+  const czesci = sd.children.filter(o => /^Odblask_/.test(o.name) && !/^Odblask_linka/.test(o.name));
+  const stoper = czesci.filter(o => /^Odblask_stoper/.test(o.name));
+  if (!stoper.length) { wah = null; return; }
+  sd.updateMatrixWorld(true);
+  const bs = new THREE.Box3(), bc = new THREE.Box3();
+  stoper.forEach(o => bs.expandByObject(o)); czesci.forEach(o => bc.expandByObject(o));
+  const pivot = new THREE.Vector3((bs.min.x + bs.max.x) / 2, bs.max.y, (bs.min.z + bs.max.z) / 2);
+  const grupa = new THREE.Group(); grupa.name = 'Odblask_wahadlo'; grupa.position.copy(pivot); sd.add(grupa);
+  for (const o of czesci) { o.position.sub(pivot); grupa.add(o); }
+  const L = Math.max(0.03, pivot.y - bc.getCenter(new THREE.Vector3()).y);
+  // odcinek gumki w stoperze i pod nim (na nim wisi tasma) obraca sie razem z wahadlem; petla na szynach stoi
+  const lk = sd.children.find(o => /^Odblask_linka/.test(o.name)), me = lk && (lk.isMesh ? lk : lk.getObjectByProperty('isMesh', true));
+  let sznur = null;
+  if (me) {
+    // pozycje w GLB sa skwantowane (meshopt, int16 znormalizowane) -> zamiana na float, zeby mozna je bylo przesuwac
+    const q = me.geometry.attributes.position, f = new Float32Array(q.count * 3);
+    for (let k = 0; k < q.count; k++) { f[3 * k] = q.getX(k); f[3 * k + 1] = q.getY(k); f[3 * k + 2] = q.getZ(k); }
+    me.geometry.setAttribute('position', new THREE.BufferAttribute(f, 3));
+    const pa = me.geometry.attributes.position, pivL = me.worldToLocal(pivot.clone()), orig = Float32Array.from(f), waga = new Float32Array(pa.count);
+    const rampa = 0.002 / me.matrixWorld.getMaxScaleOnAxis();     // 2 mm przejscia w jednostkach lokalnych siatki
+    for (let k = 0; k < pa.count; k++) waga[k] = Math.min(1, Math.max(0, (pivL.y - orig[3 * k + 1]) / rampa));
+    me.frustumCulled = false; sznur = { me, pivL, orig, waga };
+  }
+  wah = sd.userData.wah = { grupa, sznur, L, ax: 0, az: 0, vx: 0, vz: 0, p1: null, p2: null };
+}
+function pchnijOdblask(v = 1) { if (wah) { wah.vx += (Math.random() - 0.5) * 3 * v; wah.vz += (Math.random() * 0.5 + 0.5) * 3 * v; } }
+let chwyt = null;                                            // przeciaganie: { plaszczyzna }
+const ray = new THREE.Raycaster(), mysz = new THREE.Vector2();
+function promien(e) {
+  const r = canvas.getBoundingClientRect();
+  mysz.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(mysz, camera);
+}
+function celPrzeciagania(e) {
+  promien(e); const pv = wah.grupa.getWorldPosition(new THREE.Vector3()), q = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(chwyt.plaszczyzna, q)) return;
+  const d = q.sub(pv);
+  const kat = (a) => Math.max(-1.3, Math.min(1.3, a));
+  const nx = kat(Math.atan2(-d.z, -d.y)), nz = kat(Math.atan2(d.x, -d.y));
+  wah.vx = (nx - wah.ax) * 30; wah.vz = (nz - wah.az) * 30; wah.ax = nx; wah.az = nz;
+}
+addEventListener('pointerdown', e => {
+  if (!wah || !wah.grupa.visible || e.target !== canvas) return;
+  promien(e);
+  if (!ray.intersectObject(wah.grupa, true).length) return;
+  const pv = wah.grupa.getWorldPosition(new THREE.Vector3());
+  chwyt = { plaszczyzna: new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), pv) };
+  controls.enabled = false; canvas.setPointerCapture?.(e.pointerId); e.stopPropagation();
+}, true);
+addEventListener('pointermove', e => { if (chwyt) celPrzeciagania(e); }, true);
+addEventListener('pointerup', () => { if (chwyt) { chwyt = null; controls.enabled = true; } }, true);
+canvas.style.touchAction = 'none';
+function krokOdblasku(dt) {
+  if (!wah) return;
+  const pv = wah.grupa.getWorldPosition(new THREE.Vector3());
+  let a = new THREE.Vector3();                               // przyspieszenie zaczepu (ruch siodla przy EXPLODE)
+  if (wah.p1 && wah.p2 && wah.dt1) a = pv.clone().sub(wah.p1).multiplyScalar(1 / dt).sub(wah.p1.clone().sub(wah.p2).multiplyScalar(1 / wah.dt1)).multiplyScalar(1 / dt);
+  wah.p2 = wah.p1; wah.p1 = pv; wah.dt1 = dt;
+  a.multiplyScalar(3).clampLength(0, 80);                   // wzmocnione x3, zeby ruch siodla byl wyraznie widoczny
+  const n = 6, h = dt / n, L = wah.L;
+  for (let i = 0; i < n && !chwyt; i++) {
+    wah.vz += (-(G / L) * Math.sin(wah.az) - (a.x / L) * Math.cos(wah.az) - BUJ.c * wah.vz) * h;
+    wah.vx += (-(G / L) * Math.sin(wah.ax) + (a.z / L) * Math.cos(wah.ax) - BUJ.c * wah.vx) * h;
+    wah.az += wah.vz * h; wah.ax += wah.vx * h;
+  }
+  wah.grupa.rotation.set(wah.ax, 0, wah.az);
+  if (wah.sznur) {
+    const { me, pivL, orig: o, waga } = wah.sznur, pa = me.geometry.attributes.position, d = new THREE.Vector3();
+    const R = new THREE.Matrix4().makeRotationFromEuler(wah.grupa.rotation);
+    for (let k = 0; k < pa.count; k++) {
+      const w = waga[k]; if (!w) continue;
+      d.set(o[3 * k] - pivL.x, o[3 * k + 1] - pivL.y, o[3 * k + 2] - pivL.z).applyMatrix4(R);
+      pa.setXYZ(k, o[3 * k] + (pivL.x + d.x - o[3 * k]) * w, o[3 * k + 1] + (pivL.y + d.y - o[3 * k + 1]) * w, o[3 * k + 2] + (pivL.z + d.z - o[3 * k + 2]) * w);
+    }
+    pa.needsUpdate = true;
+  }
+}
+const zegar = new THREE.Clock();
+
 // ------------------------------------------------------------------ petla
 const ease = t => 1 - Math.pow(1 - t, 3);
 renderer.setAnimationLoop(() => {
@@ -479,6 +614,9 @@ renderer.setAnimationLoop(() => {
     tween.t = Math.min(1, tween.t + 0.045); const k = ease(tween.t);
     camera.position.lerpVectors(tween.p0, tween.p1, k); controls.target.lerpVectors(tween.c0, tween.c1, k);
   }
+  const cel = explode ? 1 : 0;
+  if (expT !== cel) { expT = cel > expT ? Math.min(1, expT + 0.03) : Math.max(0, expT - 0.03); rozstrzel(); }
+  krokOdblasku(Math.min(1 / 30, zegar.getDelta()));
   controls.update(); cartoon ? outline.render(scene, camera) : renderer.render(scene, camera);
 });
 resize(); rysujPanel(); ekran(); zbuduj();

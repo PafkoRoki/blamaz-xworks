@@ -21,7 +21,7 @@ for R in trek terrago; do
   D="${DIR[$R]}"; P="${PRE[$R]}"
   "$B5" -b "$D/${P}_komplet.blend" -P narzedzia/eksport_warianty.py -- "$OUT" $R ${POST[$R]} 2>&1 | grep -E "^GLB|^SIODLO|Error|Traceback" >> "$LOG"
   "$B5" -b "$D/${P}_komplet.blend" -P narzedzia/siodlo_wygodne.py -- "$OUT" $R ${POST[$R]} 2>&1 | grep -E "^GLB|^SIODLO|Error|Traceback" >> "$LOG"
-  KOMBI="cross:wpuszczany cross:ahead miejska:wpuszczany miejska:ahead jaskolka:wpuszczany jaskolka:ahead riser318:ahead318"
+  KOMBI="cross:wpuszczany cross:ahead miejska:wpuszczany miejska:ahead jaskolka:wpuszczany jaskolka:ahead riser318:ahead318 cross:fomotor miejska:fomotor jaskolka:fomotor bmx:fomotor bmx:wpuszczany bmx:ahead"
   for kb in $KOMBI; do
     KIER=${kb%%:*}; MOST=${kb##*:}
     KOKPIT_DIR="$D" KOKPIT_GLB="$OUT/kokpit_${R}_${KIER}_${MOST}.glb" KIEROWNICA=$KIER MOSTEK=$MOST \
