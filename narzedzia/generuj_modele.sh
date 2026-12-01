@@ -2,6 +2,7 @@
 # Generuje surowe GLB do konfiguratora (surowe/), potem kompresja: narzedzia/kompresuj.sh
 #   baza_<rower>.glb, siodlo_<rower>_{oryginalne,nowe}.glb, naped_<rower>_oryginalny.glb
 #       - eksport_warianty.py z gotowego kompletu (Blender 5)
+#   siodlo_<rower>_wygodne.glb - narzedzia/siodlo_wygodne.py (Blender 5; model z modele_zewnetrzne/bike_seat_16)
 #   kokpit_<rower>_<kierownica>_<mostek>.glb
 #       - skrypt kokpitu Treka w trybie KOKPIT_GLB (Blender 3.5); 6 kombinacji 25,4 + para 31,8 (riser318 + ahead318)
 #   naped_<rower>_nowy.glb (korba uzytkownika 32T)
@@ -19,6 +20,7 @@ declare -A POST=( [trek]="26.6" [terrago]="30.0" )
 for R in trek terrago; do
   D="${DIR[$R]}"; P="${PRE[$R]}"
   "$B5" -b "$D/${P}_komplet.blend" -P narzedzia/eksport_warianty.py -- "$OUT" $R ${POST[$R]} 2>&1 | grep -E "^GLB|^SIODLO|Error|Traceback" >> "$LOG"
+  "$B5" -b "$D/${P}_komplet.blend" -P narzedzia/siodlo_wygodne.py -- "$OUT" $R ${POST[$R]} 2>&1 | grep -E "^GLB|^SIODLO|Error|Traceback" >> "$LOG"
   KOMBI="cross:wpuszczany cross:ahead miejska:wpuszczany miejska:ahead jaskolka:wpuszczany jaskolka:ahead riser318:ahead318"
   for kb in $KOMBI; do
     KIER=${kb%%:*}; MOST=${kb##*:}

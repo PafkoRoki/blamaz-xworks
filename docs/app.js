@@ -13,10 +13,10 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 const ROWERY = {
   trek: { nazwa: 'Trek 830', opis: '1996, rama 21", widelec +30 mm, 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC',
     spec: 'główka Ø36 · stery 1 1/8″ gwint · sztyca Ø26,6 · BSA 68 · HA 69,0° SA 71,9° · baza 1081',
-    domyslne: { kierownica: 'cross', mostek: 'wpuszczany', mostekKolor: 'rama', hamulce: 'xtr', chwyty: 'pomarancz', opony: 'brazowe', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
+    domyslne: { kierownica: 'cross', mostek: 'wpuszczany', mostekKolor: 'rama', hamulce: 'xtr', klamki: 'oryginalne', chwyty: 'pomarancz', opony: 'brazowe', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
   terrago: { nazwa: 'Giant Terrago', opis: '~1993, rama 20", 1×9', nr: '002 · ~1993', tytul: 'GIANT TERRAGO', pod: 'CR-MO 4130 · RESTOMOD',
     spec: 'główka Ø33 · stery 1″ gwint · sztyca Ø30,0 · BSA 68 · HA 70,5° SA 73,5° · baza 1052',
-    domyslne: { kierownica: 'jaskolka', mostek: 'ahead', mostekKolor: 'czarny', hamulce: 'czarne', chwyty: 'fiolet', opony: 'czarne', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
+    domyslne: { kierownica: 'jaskolka', mostek: 'ahead', mostekKolor: 'czarny', hamulce: 'czarne', klamki: 'oryginalne', chwyty: 'fiolet', opony: 'czarne', siodlo: 'oryginalne', sztycaKolor: 'chrom', korba: 'oryginalny', zebatka: '32', korbaKolor: 'szczotkowany' } },
 };
 const GRUPY = [
   { id: 'rower', tytul: 'Rama', opcje: Object.entries(ROWERY).map(([id, r]) => ({ id, nazwa: r.nazwa, opis: r.opis, ikona: id === 'trek' ? 'TR' : 'GI', spec: r.spec })) },
@@ -42,7 +42,13 @@ const GRUPY = [
     { id: 'czarny', nazwa: 'Czarny', opis: 'anodowany mat', kolor: '#1b1b1d' } ] },
   { id: 'hamulce', tytul: 'Hamulce V-brake', opcje: [
     { id: 'xtr', nazwa: 'Szare „XTR”', opis: 'satynowe alu jak Shimano M950', kolor: '#7c7f86', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' },
-    { id: 'czarne', nazwa: 'Czarne', opis: 'anodowane', kolor: '#18181a', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' } ] },
+    { id: 'czarne', nazwa: 'Czarne', opis: 'anodowane', kolor: '#18181a', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' },
+    { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3', spec: 'V-brake na bossach Ø8 · klamki: obejma Ø22,2' } ] },
+  { id: 'klamki', tytul: 'Klamki hamulcowe', opcje: [
+    { id: 'oryginalne', nazwa: 'Czarne ze srebrną dźwignią', opis: 'korpus anodowany, dźwignia polerowane alu', ikona: 'K',
+      spec: 'obejma Ø22,2 · dźwignia 2-palcowa' },
+    { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'korpus i dźwignia, lustrzany połysk', kolor: '#eef0f3',
+      spec: 'obejma Ø22,2 · dźwignia 2-palcowa' } ] },
   { id: 'chwyty', tytul: 'Chwyty lock-on', opcje: [
     { id: 'pomarancz', nazwa: 'Pomarańczowe', opis: 'kolor obrysu naklejek Treka', kolor: '#c8743f', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
     { id: 'fiolet', nazwa: 'Fioletowe', opis: 'jak pociągnięcia lakieru Terrago', kolor: '#5c2bc0', spec: 'dł. 135 · Ø34 · na kierownicę Ø22,2 · obejma 12' },
@@ -55,7 +61,10 @@ const GRUPY = [
     { id: 'oryginalne', nazwa: 'Klasyczne', opis: 'sztyca alu z jarzmem, odblask Blue Lug pod siodłem', ikona: 'S',
       spec: { trek: 'siodło dł. 275 · szyny Ø7, rozstaw 43 · sztyca Ø26,6, wsunięta 130', terrago: 'siodło dł. 275 · szyny Ø7, rozstaw 43 · sztyca Ø30,0, wsunięta 103' } },
     { id: 'nowe', nazwa: 'Sportowe z wycięciem', opis: 'Twój model, sztyca z setbackiem, bez odblasku', ikona: 'S2',
-      spec: { trek: 'siodło 278 × 130 · sztyca 31,6 → Ø26,6 (rama), dł. 354', terrago: 'siodło 278 × 130 · sztyca 31,6 → Ø30,0 (rama), dł. 354' } } ] },
+      spec: { trek: 'siodło 278 × 130 · sztyca 31,6 → Ø26,6 (rama), dł. 354', terrago: 'siodło 278 × 130 · sztyca 31,6 → Ø30,0 (rama), dł. 354' } },
+    { id: 'wygodne', nazwa: 'Komfortowe na sprężynach', opis: 'elastomery, klasyczne jarzemko na świecę', ikona: 'K',
+      spec: { trek: 'siodło 241 × 160 · świeca Ø22,2, dł. 251 · tulejka 22,2 → Ø26,6 (rama) · jarzemko obrócone o 18°',
+              terrago: 'siodło 241 × 160 · świeca Ø22,2, dł. 252 · tulejka 22,2 → Ø30,0 (rama) · jarzemko obrócone o 16,5°' } } ] },
   { id: 'sztycaKolor', tytul: 'Kolor sztycy', opcje: [
     { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3' },
     { id: 'szczotkowany', nazwa: 'Srebrny szczotkowany', opis: 'satyna', kolor: '#c4c7cc' },
@@ -66,10 +75,10 @@ const GRUPY = [
     { id: 'nowy', nazwa: '4-śrubowa na kwadrat', opis: 'Twój model, zębatka do wyboru niżej', ikona: '104',
       spec: 'korby 175 · BCD 104/64 · kwadrat (BSA 68) · Q-factor ok. 177' } ] },
   { id: 'zebatka', tytul: 'Zębatka (korba 4-śrubowa)', tylkoGdy: ['korba', 'nowy'], opcje: [
-    { id: '32', nazwa: '32T', opis: 'narrow-wide, 4 śruby', ikona: '32', spec: { trek: 'Ø zewn. 136 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 106 og. · 4,4 do widełki', terrago: 'Ø zewn. 136 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 104 og. · 4,3 do widełki' } },
-    { id: '34', nazwa: '34T', opis: 'narrow-wide, 4 śruby', ikona: '34', spec: { trek: 'Ø zewn. 144 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 106 og. · 3,8 do widełki', terrago: 'Ø zewn. 144 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 106 og. · 3,8 do widełki' } },
-    { id: '36', nazwa: '36T', opis: 'narrow-wide, 4 śruby', ikona: '36', spec: { trek: 'Ø zewn. 152 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 108 og. · 3,3 do widełki', terrago: 'Ø zewn. 152 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 106 og. · 3,2 do widełki' } },
-    { id: '38', nazwa: '38T', opis: 'narrow-wide, 4 śruby · najciaśniej przy widełce', ikona: '38', spec: { trek: 'Ø zewn. 160 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 108 og. · 2,7 do widełki', terrago: 'Ø zewn. 160 · gr. 3,0 · BCD 104 · linia łańcucha 48,5 · łańcuch 108 og. · 2,7 do widełki' } } ] },
+    { id: '32', nazwa: '32T', opis: 'narrow-wide, 4 śruby', ikona: '32', spec: { trek: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · ponad 6 do widełki', terrago: 'Ø zewn. 137 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 104 og. · ponad 6 do widełki' } },
+    { id: '34', nazwa: '34T', opis: 'narrow-wide, 4 śruby', ikona: '34', spec: { trek: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,7 do widełki', terrago: 'Ø zewn. 145 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,7 do widełki' } },
+    { id: '36', nazwa: '36T', opis: 'narrow-wide, 4 śruby', ikona: '36', spec: { trek: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 3,2 do widełki', terrago: 'Ø zewn. 154 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 106 og. · 3,1 do widełki' } },
+    { id: '38', nazwa: '38T', opis: 'narrow-wide, 4 śruby · najciaśniej przy widełce', ikona: '38', spec: { trek: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 2,6 do widełki', terrago: 'Ø zewn. 162 · zęby 3,6 / 2,0 (narrow-wide) · BCD 104 · linia łańcucha 48,7 · łańcuch 108 og. · 2,6 do widełki' } } ] },
   { id: 'korbaKolor', tytul: 'Kolor korby', opcje: [
     { id: 'czarna', nazwa: 'Czarna anoda', opis: 'satynowa', kolor: '#151517' },
     { id: 'chrom', nazwa: 'Srebrny chrom', opis: 'lustrzany połysk', kolor: '#eef0f3' },
@@ -155,7 +164,7 @@ new ResizeObserver(resize).observe(stage);
 
 // ------------------------------------------------------------------ ladowanie (z pamiecia podreczna)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const WERSJA_MODELI = 5;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
+const WERSJA_MODELI = 7;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
 const cache = new Map(), wLocie = new Map();
 const elLoader = document.getElementById('loader'), elTxt = document.getElementById('loadtxt');
 const elPct = document.getElementById('loadpct'), elBar = document.getElementById('loadbar');
@@ -181,7 +190,8 @@ const MAT = {
     pomarancz: std('#c8743f', 0, 0.62), fiolet: std('#5c2bc0', 0, 0.62), czarne: std('#1a1a1a', 0, 0.7),
     przezroczyste: new THREE.MeshPhysicalMaterial({ color: '#b9a3ff', metalness: 0, roughness: 0.3, transmission: 0.7, thickness: 0.02, ior: 1.45 }),
   },
-  hamulce: { xtr: std('#7c7f86', 1, 0.42), czarne: std('#141416', 0.5, 0.48) },
+  hamulce: { xtr: std('#7c7f86', 1, 0.42), czarne: std('#141416', 0.5, 0.48), chrom: std('#f2f4f7', 1, 0.04) },
+  klamkiChrom: std('#f2f4f7', 1, 0.04),
   mostek: { srebrny: std('#cfd1d5', 1, 0.26), czarny: std('#141416', 0.5, 0.48) },
   korba: { czarna: std('#141416', 0.55, 0.4), chrom: std('#f2f4f7', 1, 0.04), szczotkowany: std('#cfd2d7', 1, 0.33), xtr: std('#7c7f86', 1, 0.42) },
   sztyca: { chrom: std('#f2f4f7', 1, 0.04), szczotkowany: std('#cfd2d7', 1, 0.33), czarna: std('#141416', 0.55, 0.4) },
@@ -210,6 +220,10 @@ function zastosujKolory() {
     if (!o.isMesh) return;
     const n = nazwaObiektu(o), mn = o.userData.matOrig ?? (o.userData.matOrig = o.material.name);
     if (czyChwyt(n)) o.material = MAT.chwyty[stan.chwyty];
+    else if (/^Klamka_[LP]_(korpus|dzwignia)$/.test(n)) {
+      o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);   // oryginal z modelu
+      o.material = stan.klamki === 'chrom' ? MAT.klamkiChrom : o.userData.matPierw;
+    }
     else if (mn === 'Hamulec_XTR_szary') o.material = MAT.hamulce[stan.hamulce];
     else if (czyMostek(n)) o.material = stan.mostekKolor === 'rama' ? materialRamy() : MAT.mostek[stan.mostekKolor];
   });
@@ -254,7 +268,7 @@ async function zbuduj() {
   // dociagnij w tle pozostale kokpity tego roweru
   const reszta = [];
   for (const g of ['cross', 'miejska', 'jaskolka']) for (const m of ['wpuszczany', 'ahead']) reszta.push(`kokpit_${stan.rower}_${g}_${m}`);
-  reszta.push(`kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`,
+  reszta.push(`kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
               `naped_${stan.rower}_oryginalny`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
   for (const n of reszta) setTimeout(() => wczytaj(`modele/${n}.glb`).catch(() => {}), 1500);
 }
