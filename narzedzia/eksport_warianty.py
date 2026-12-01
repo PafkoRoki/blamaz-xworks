@@ -81,9 +81,14 @@ MATS = {"Sztyca_31_6": mat("Sztyca_czarna_anod", (0.018, 0.018, 0.02), 0.5, 0.42
         "Siodlo_szyny_stal": mat("Siodlo_szyny_stal", (0.55, 0.56, 0.58), 1.0, 0.3)}
 for o in parts:
     if o.name in MATS: o.data.materials.clear(); o.data.materials.append(MATS[o.name])
-k = (D_POST - 0.4) / 31.6                                       # 0,2 mm luzu na promieniu w rurze podsiodlowej
+k = (D_POST - 1.2) / 31.6                                       # 0,6 mm luzu na promieniu (sztyca nie moze wyjsc przez scianke rury)
 for o in parts:
     if o.name != "Sztyca_31_6": continue
+    # rura w modelu ma pierscienie tylko na dole i przy glowicy - bez dodatkowego ciecia zwezenie robi dlugi stozek,
+    # ktory u wylotu rury podsiodlowej jest grubszy od ramy. Ciecie tuz pod glowica: zwezony odcinek ma stala srednice.
+    bm_ = bmesh.new(); bm_.from_mesh(o.data)
+    bmesh.ops.bisect_plane(bm_, geom=bm_.verts[:] + bm_.edges[:] + bm_.faces[:], plane_co=(0, 0, HEAD_Z - 4.0), plane_no=(0, 0, 1))
+    bm_.to_mesh(o.data); bm_.free()
     for v in o.data.vertices:                                              # zwezenie rury do srednicy ramy
         if v.co.z < HEAD_Z:
             q = v.co - F0; along = e1 * q.dot(e1); v.co = F0 + along + (q - along) * k

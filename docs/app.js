@@ -201,7 +201,7 @@ new ResizeObserver(resize).observe(stage);
 
 // ------------------------------------------------------------------ ladowanie (z pamiecia podreczna)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const WERSJA_MODELI = 8;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
+const WERSJA_MODELI = 10;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
 const cache = new Map(), wLocie = new Map();
 const elLoader = document.getElementById('loader'), elTxt = document.getElementById('loadtxt');
 const elPct = document.getElementById('loadpct'), elBar = document.getElementById('loadbar');
