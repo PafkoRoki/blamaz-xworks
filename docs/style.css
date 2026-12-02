@@ -170,3 +170,8 @@ button { font: inherit; color: inherit; }
 .brand .logo { display: inline-block; height: 15px; aspect-ratio: 165.74 / 28.06; background: currentColor;
   -webkit-mask: url(logo.svg?v=2) no-repeat center / contain; mask: url(logo.svg?v=2) no-repeat center / contain; }
 @media (max-width: 900px) { .brand .logo { height: 13px; } }
+
+/* ekwipunek z arkusza: na stanie / wizja */
+.opt .ekw { display: inline-block; margin-left: 8px; padding: 1px 5px; font: 700 9.5px/1.4 var(--sans); letter-spacing: .06em; vertical-align: 1px; border: 1px solid currentColor; }
+.opt .ekw.jest { color: var(--red-ink); }
+.opt .ekw.wizja { color: var(--spec-dim); border-style: dashed; }
