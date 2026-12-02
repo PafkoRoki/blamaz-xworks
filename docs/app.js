@@ -226,14 +226,29 @@ const elLoader = document.getElementById('loader'), elTxt = document.getElementB
 const elPct = document.getElementById('loadpct'), elBar = document.getElementById('loadbar');
 function pokazPostep(f) { const p = Math.round(Math.min(1, f) * 100); elPct.textContent = p; elBar.style.setProperty('--p', p + '%'); }
 // onp(ulamek 0..1) - postep pobierania jednego pliku
+// plik juz w drodze (np. z pobierania w tle) -> dopisz sluchacza postepu; blad -> usun z wLocie (ponowna proba mozliwa)
 function wczytaj(url, onp) {
   if (cache.has(url)) return Promise.resolve(cache.get(url));
-  if (wLocie.has(url)) return wLocie.get(url);
+  const w = wLocie.get(url);
+  if (w) { if (onp) w.sluch.add(onp); return w.p; }
+  const sluch = new Set(onp ? [onp] : []);
   const p = new Promise((ok, err) => loader.load(url + '?v=' + WERSJA_MODELI, g => {
     g.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     cache.set(url, g.scene); wLocie.delete(url); ok(g.scene);
-  }, e => { if (onp && e.total) onp(e.loaded / e.total); }, err));
-  wLocie.set(url, p); return p;
+  }, e => { if (e.total) for (const f of sluch) f(e.loaded / e.total); }, e => { wLocie.delete(url); err(e); }));
+  wLocie.set(url, { p, sluch }); return p;
+}
+// pobieranie w tle: po jednym pliku naraz i tylko gdy nic nie laduje sie na zadanie uzytkownika
+const kolejkaTla = [];
+let tloDziala = false;
+async function pobierajWTle() {
+  if (tloDziala) return; tloDziala = true;
+  while (kolejkaTla.length) {
+    if (wLocie.size) { await new Promise(r => setTimeout(r, 400)); continue; }    // ustap miejsca biezacemu budowaniu
+    const u = kolejkaTla.shift();
+    if (!cache.has(u)) await wczytaj(u).catch(() => {});
+  }
+  tloDziala = false;
 }
 const texLoader = new THREE.TextureLoader();
 const tekstura = url => { const t = texLoader.load(url); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
@@ -371,7 +386,8 @@ async function zbuduj() {
   reszta.push(...['cross', 'miejska', 'jaskolka', 'bmx', 'zoom', 'mwave', 'mooncruiser'].map(k => `kokpit_${stan.rower}_${k}_fomotor`), `kokpit_${stan.rower}_bmx_wpuszczany`, `kokpit_${stan.rower}_bmx_wpuszczany100`, `kokpit_${stan.rower}_bmx_ahead`,
               `kokpit_${stan.rower}_riser318_ahead318`, `kokpit_${stan.rower}_xlc_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
               `naped_${stan.rower}_oryginalny`, `opony_${stan.rower}_dth`, `opony_${stan.rower}_jackrabbit`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
-  for (const n of reszta) setTimeout(() => wczytaj(`modele/${n}.glb`).catch(() => {}), 1500);
+  kolejkaTla.length = 0; kolejkaTla.push(...reszta.map(n => `modele/${n}.glb`));
+  setTimeout(pobierajWTle, 1500);
 }
 
 // ------------------------------------------------------------------ kamera
