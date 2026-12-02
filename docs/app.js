@@ -93,7 +93,7 @@ const GRUPY = [
       spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 65 · tył 8° / góra 3°' },
     { id: 'riser318', nazwa: 'Riser 31,8', opis: 'czarna, Twój model', ikona: '31',
       spec: 'szer. 683 · zacisk Ø31,8 · chwyt Ø22,5 · wznios 40 · końce cofnięte 35 (≈6°)' },
-    { id: 'xlc', nazwa: 'XLC turystyczna 31,8', opis: 'przydymiony chrom (tylko ten kolor), kształt M', kolor: '#4d4f54',
+    { id: 'xlc', nazwa: 'XLC turystyczna 31,8', opis: 'przydymiony, satyna w połysku (tylko ten kolor), kształt M', kolor: '#4d4f54',
       spec: 'szer. 650 · zacisk Ø31,8 · chwyt Ø22,2 · końce cofnięte ok. 103, wznios ok. 28' },
     { id: 'bmx', nazwa: 'BMX / cruiser', opis: 'chrom, model GrabCAD (trzon odcięty)', ikona: 'B',
       spec: 'szer. 546 · rura Ø22,2 (w zacisku 25,4 tulejka redukcyjna) · wznios 51 · końce cofnięte 25' } ] },
@@ -206,7 +206,7 @@ new ResizeObserver(resize).observe(stage);
 
 // ------------------------------------------------------------------ ladowanie (z pamiecia podreczna)
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
-const WERSJA_MODELI = 10;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
+const WERSJA_MODELI = 11;                                   // podbij po zmianie modeli (omija pamiec podreczna przegladarki)
 const cache = new Map(), wLocie = new Map();
 const elLoader = document.getElementById('loader'), elTxt = document.getElementById('loadtxt');
 const elPct = document.getElementById('loadpct'), elBar = document.getElementById('loadbar');
