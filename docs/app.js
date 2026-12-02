@@ -411,7 +411,7 @@ function ustawWidok(v, anim = true) {
   Object.assign(tween, { t: 0, p0: camera.position.clone(), c0: controls.target.clone(), p1: poz, c1: cel });
 }
 // przelacznik widokow: strzalki lewo / prawo przechodza po kolei przez widoki kamery
-const WIDOKI = [['34', '3/4'], ['bok', 'BOK'], ['przod', 'PRZÓD'], ['kokpit', 'KOKPIT'], ['gora', 'GÓRA']];
+const WIDOKI = [['34', '3/4'], ['bok', '1/4'], ['przod', '2/4'], ['kokpit', '4/4'], ['gora', '5/4']];   // 1/4 bok, 2/4 przod, 4/4 kokpit, 5/4 gora
 const elWidok = document.getElementById('widok-nazwa');
 let nrWidoku = 0;
 function przelaczWidok(krok) {

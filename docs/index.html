@@ -12,7 +12,7 @@
 <script>
   try { const t = localStorage.getItem('xbike-motyw'); if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=40">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -31,9 +31,9 @@
       <div class="brand"><span class="stripe" aria-hidden="true"></span><span class="logo" role="img" aria-label="bLMz"></span>WORKS</div>
       <!-- przelacznik widokow: strzalki w lewo / prawo przechodza po kolei przez widoki kamery -->
       <nav class="widoki" aria-label="Widoki kamery">
-        <button id="widok-pop" aria-label="Poprzedni widok">&#9664;</button>
+        <button id="widok-pop" aria-label="Poprzedni widok"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M7.5 1 L2 5 L7.5 9 Z" fill="currentColor"/></svg></button>
         <span id="widok-nazwa" aria-live="polite">3/4</span>
-        <button id="widok-nast" aria-label="Następny widok">&#9654;</button>
+        <button id="widok-nast" aria-label="Następny widok"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2.5 1 L8 5 L2.5 9 Z" fill="currentColor"/></svg></button>
       </nav>
     </header>
 
@@ -69,6 +69,6 @@
   </aside>
 </main>
 
-<script type="module" src="app.js?v=72"></script>
+<script type="module" src="app.js?v=73"></script>
 </body>
 </html>
