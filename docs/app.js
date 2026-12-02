@@ -93,9 +93,11 @@ const GRUPY = [
       spec: 'szer. 640 · zacisk Ø25,4 · chwyt Ø22,2 · wznios 65 · tył 8° / góra 3°' },
     { id: 'riser318', nazwa: 'Riser 31,8', opis: 'czarna, Twój model', ikona: '31',
       spec: 'szer. 683 · zacisk Ø31,8 · chwyt Ø22,5 · wznios 40 · końce cofnięte 35 (≈6°)' },
+    { id: 'xlc', nazwa: 'XLC turystyczna 31,8', opis: 'przydymiony chrom (tylko ten kolor), kształt M', kolor: '#4d4f54',
+      spec: 'szer. 650 · zacisk Ø31,8 · chwyt Ø22,2 · końce cofnięte ok. 103, wznios ok. 28' },
     { id: 'bmx', nazwa: 'BMX / cruiser', opis: 'chrom, model GrabCAD (trzon odcięty)', ikona: 'B',
       spec: 'szer. 546 · rura Ø22,2 (w zacisku 25,4 tulejka redukcyjna) · wznios 51 · końce cofnięte 25' } ] },
-  { id: 'kierownicaKolor', tytul: 'Kolor kierownicy', tylkoGdy: s => s.mostek !== 'brak', opcje: [
+  { id: 'kierownicaKolor', tytul: 'Kolor kierownicy', tylkoGdy: s => s.mostek !== 'brak' && s.kierownica !== 'xlc', opcje: [
     { id: 'oryginalny', nazwa: 'Oryginalny', opis: 'jak dana kierownica (chrom, srebro albo czerń)', ikona: 'O' },
     { id: 'anoda', nazwa: 'Czarna anoda', opis: 'satyna', kolor: '#18181a' },
     { id: 'mat', nazwa: 'Czarny mat', opis: 'głęboki mat', kolor: '#0b0b0c' },
@@ -119,7 +121,7 @@ const GRUPY = [
 // kierownica 31,8 i mostek 31,8 tylko razem (inne kierownice maja zacisk 25,4)
 // kierownice pasujace do mostka (srednica zacisku; BMX 22,2 w zacisku 25,4 z tulejka redukcyjna)
 const K254 = ['cross', 'miejska', 'jaskolka', 'bmx'];
-const KOMPAT = { wpuszczany: K254, ahead: K254, fomotor: K254, ahead318: ['riser318'] };
+const KOMPAT = { wpuszczany: K254, ahead: K254, fomotor: K254, ahead318: ['riser318', 'xlc'] };
 const pasuje = (s, k) => (KOMPAT[s.mostek] ?? []).includes(k);
 function dopasujKierownice(s) {
   if (s.mostek === 'brak' || pasuje(s, s.kierownica)) return;
@@ -290,7 +292,7 @@ function zastosujKolory() {
     if (czyChwyt(n)) o.material = MAT.chwyty[stan.chwyty];
     else if (/^Kierownica(_poprzeczka)?$/.test(n)) {                       // kolor kierownicy (tulejka redukcyjna bez zmian)
       o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);
-      o.material = MAT.kierownica[stan.kierownicaKolor] ?? o.userData.matPierw;
+      o.material = (stan.kierownica !== 'xlc' && MAT.kierownica[stan.kierownicaKolor]) || o.userData.matPierw;   // XLC: tylko przydymiony chrom z modelu
     }
     else if (/^Klamka_[LP]_(korpus|dzwignia)$/.test(n)) {
       o.userData.matPierw ??= (o.material.isMeshToonMaterial ? o.userData.matStd : o.material);   // oryginal z modelu
@@ -360,7 +362,7 @@ async function zbuduj() {
   const reszta = [];
   for (const g of ['cross', 'miejska', 'jaskolka']) for (const m of ['wpuszczany', 'ahead']) reszta.push(`kokpit_${stan.rower}_${g}_${m}`);
   reszta.push(...['cross', 'miejska', 'jaskolka', 'bmx'].map(k => `kokpit_${stan.rower}_${k}_fomotor`), `kokpit_${stan.rower}_bmx_wpuszczany`, `kokpit_${stan.rower}_bmx_ahead`,
-              `kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
+              `kokpit_${stan.rower}_riser318_ahead318`, `kokpit_${stan.rower}_xlc_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
               `naped_${stan.rower}_oryginalny`, `opony_${stan.rower}_dth`, `opony_${stan.rower}_jackrabbit`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
   for (const n of reszta) setTimeout(() => wczytaj(`modele/${n}.glb`).catch(() => {}), 1500);
 }

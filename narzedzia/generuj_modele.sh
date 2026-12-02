@@ -25,7 +25,7 @@ for R in trek terrago; do
   for WZ in dth jackrabbit; do   # bieznik Maxxis DTH, CST Jack Rabbit
     "$B5" -b "$D/${P}_komplet.blend" -P narzedzia/opona_bieznik.py -- "$OUT" $R $WZ 2>&1 | grep -E "^GLB|Error|Traceback" >> "$LOG"
   done
-  KOMBI="cross:wpuszczany cross:ahead miejska:wpuszczany miejska:ahead jaskolka:wpuszczany jaskolka:ahead riser318:ahead318 cross:fomotor miejska:fomotor jaskolka:fomotor bmx:fomotor bmx:wpuszczany bmx:ahead"
+  KOMBI="cross:wpuszczany cross:ahead miejska:wpuszczany miejska:ahead jaskolka:wpuszczany jaskolka:ahead riser318:ahead318 cross:fomotor miejska:fomotor jaskolka:fomotor bmx:fomotor bmx:wpuszczany bmx:ahead xlc:ahead318"
   for kb in $KOMBI; do
     KIER=${kb%%:*}; MOST=${kb##*:}
     KOKPIT_DIR="$D" KOKPIT_GLB="$OUT/kokpit_${R}_${KIER}_${MOST}.glb" KIEROWNICA=$KIER MOSTEK=$MOST \
