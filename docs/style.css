@@ -7,8 +7,8 @@
   --muted: #8b8780;
   --dim: #55524d;
   --line: #2a2826;
-  --red: #c8102e;            /* czerwien etykiety VHS */
-  --red-ink: #ff4458;
+  --accent: #c2187a;         /* magenta (przyciski z bialym tekstem) */
+  --accent-ink: #ff4fc3;     /* magenta na ciemnym tle (tekst, znaczniki) */
   --panel: #0b0b0b;
   --hover: #141414;
   --sel: #161616;
@@ -27,7 +27,7 @@
 :root[data-theme="light"] {
   --bg: #e7e4dd; --screen: #e9e6e0; --screen-hi: #f7f5f1;
   --ink: #1e1c19; --muted: #6f6a62; --dim: #a19b91; --line: #d3cec5;
-  --red: #c8102e; --red-ink: #c8102e;
+  --accent: #b0106e; --accent-ink: #b0106e;
   --panel: #f4f2ed; --hover: #ebe8e2; --sel: #e6e2da; --sel-line: #b9b2a6;
   --spec: #3f3b35; --spec-dim: #7a746b;
   --bezel1: #d6d2ca; --bezel2: #c2bdb3;
@@ -107,7 +107,7 @@ button { font: inherit; color: inherit; }
 /* naglowek grupy = przycisk zwijania */
 .zwin { all: unset; box-sizing: border-box; display: flex; align-items: baseline; gap: 10px; width: 100%; cursor: pointer;
   font: inherit; letter-spacing: inherit; color: inherit; text-transform: inherit; padding: 2px 0; }
-.zwin::before { content: "▸"; color: var(--red-ink); display: inline-block; transition: transform .15s; }
+.zwin::before { content: "▸"; color: var(--accent-ink); display: inline-block; transition: transform .15s; }
 .zwin[aria-expanded="true"]::before { transform: rotate(90deg); }
 .zwin .t { white-space: nowrap; flex-shrink: 0; }
 .zwin:hover .t { color: var(--ink); }
@@ -123,7 +123,7 @@ button { font: inherit; color: inherit; }
 .opt:hover { background: var(--hover); }
 .opt:focus-visible { outline: 1px solid var(--muted); outline-offset: -1px; }
 .opt[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-line); }
-.opt[aria-pressed="true"] b::after { content: "  ◂"; color: var(--red-ink); }
+.opt[aria-pressed="true"] b::after { content: "  ◂"; color: var(--accent-ink); }
 .opt .sw { width: 14px; height: 14px; margin-top: 2px; border-radius: 0; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
 .opt .sw.icon { background: none; box-shadow: none; display: grid; place-items: center; font: 700 8.5px/1 var(--sans); color: var(--dim); width: 16px; }
 .opt b { display: block; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 12px; }
@@ -138,12 +138,12 @@ button { font: inherit; color: inherit; }
 .summary li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
 .summary li span:first-child { color: var(--muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: .06em; padding-top: 1px; }
 .summary li span:last-child em { display: block; font: 10.5px/1.4 var(--sans); font-style: normal; color: var(--spec-dim); }
-.share { width: 100%; padding: 12px; border-radius: 0; border: 1px solid var(--red); background: var(--red); color: #fff;
+.share { width: 100%; padding: 12px; border-radius: 0; border: 1px solid var(--accent); background: var(--accent); color: #fff;
   font: 700 12px/1 var(--sans); letter-spacing: .1em; cursor: pointer; }
 .share:hover { background: #a50d26; }
 .share:active { transform: translateY(1px); }
-.losuj { margin: 0 0 14px; background: transparent; color: var(--red); }
-.losuj:hover { background: var(--red); color: #fff; }
+.losuj { margin: 0 0 14px; background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }   /* jasniejsza magenta: kontrast AA na ciemnym panelu */
+.losuj:hover { background: var(--accent); color: #fff; }
 .foot { margin: 18px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.5; }
 
 @media (prefers-reduced-motion: reduce) { .ld-bar::before { transition: none; } }
@@ -173,5 +173,5 @@ button { font: inherit; color: inherit; }
 
 /* ekwipunek z arkusza: na stanie / wizja */
 .opt .ekw { display: inline-block; margin-left: 8px; padding: 1px 5px; font: 700 9.5px/1.4 var(--sans); letter-spacing: .06em; vertical-align: 1px; border: 1px solid currentColor; }
-.opt .ekw.jest { color: var(--red-ink); }
+.opt .ekw.jest { color: var(--accent-ink); }
 .opt .ekw.wizja { color: var(--spec-dim); border-style: dashed; }
