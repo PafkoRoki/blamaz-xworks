@@ -400,6 +400,7 @@ function ustawWidok(v, anim = true) {
   // os glTF: X do przodu roweru, Y w gore, +Z = strona napedu
   if (v === 'bok') poz = c.clone().add(new THREE.Vector3(0, 0.05, R * 1.55));
   else if (v === 'przod') poz = c.clone().add(new THREE.Vector3(R * 1.5, 0.15, 0.25));
+  else if (v === 'gora') poz = c.clone().add(new THREE.Vector3(0, R * 1.6, 0.001));
   else if (v === 'kokpit') {
     // kokpit zawiera tez tylny V-brake -> celuj w sama kierownice
     const kier = kokpit.getObjectByName('Kierownica') ?? kokpit;
@@ -409,10 +410,18 @@ function ustawWidok(v, anim = true) {
   if (!anim) { camera.position.copy(poz); controls.target.copy(cel); controls.update(); return; }
   Object.assign(tween, { t: 0, p0: camera.position.clone(), c0: controls.target.clone(), p1: poz, c1: cel });
 }
-document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('.views button').forEach(x => x.classList.toggle('on', x === b)); ustawWidok(b.dataset.view);
-}));
-document.querySelector('.views button[data-view="34"]').classList.add('on');
+// przelacznik widokow: strzalki lewo / prawo przechodza po kolei przez widoki kamery
+const WIDOKI = [['34', '3/4'], ['bok', 'BOK'], ['przod', 'PRZÓD'], ['kokpit', 'KOKPIT'], ['gora', 'GÓRA']];
+const elWidok = document.getElementById('widok-nazwa');
+let nrWidoku = 0;
+function przelaczWidok(krok) {
+  nrWidoku = (nrWidoku + krok + WIDOKI.length) % WIDOKI.length;
+  elWidok.textContent = WIDOKI[nrWidoku][1]; elWidok.classList.remove('wolny');
+  ustawWidok(WIDOKI[nrWidoku][0]);
+}
+document.getElementById('widok-pop').addEventListener('click', () => przelaczWidok(-1));
+document.getElementById('widok-nast').addEventListener('click', () => przelaczWidok(1));
+controls.addEventListener('start', () => elWidok.classList.add('wolny'));   // reczne obracanie: nazwa przygasa
 
 // ------------------------------------------------------------------ ekran CRT: tytul, strzalki
 function ekran() {
