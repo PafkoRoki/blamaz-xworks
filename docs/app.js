@@ -33,7 +33,8 @@ const GRUPY = [
     { id: 'brazowe', nazwa: 'Billy Bonkers skinwall', opis: 'Schwalbe 26×2.1, brązowy bok', kolor: '#8a5a3a', spec: '26×2.1 (54-559) · Ø koła 667' },
     { id: 'czarne', nazwa: 'Billy Bonkers blackwall', opis: 'Schwalbe 26×2.1, czarny bok, srebrne napisy', kolor: '#151515', spec: '26×2.1 (54-559) · Ø koła 667' },
     { id: 'dth_tan', nazwa: 'Maxxis DTH tanwall', opis: 'niski bieżnik w jodełkę, karmelowy bok, EXO', kolor: '#ba7c4e', spec: '26×2.15 (54-559) · Ø koła ok. 666 · bieżnik 2,3 (zał.)' },
-    { id: 'dth_czarne', nazwa: 'Maxxis DTH black', opis: 'niski bieżnik w jodełkę, czarny bok, szare napisy', kolor: '#161617', spec: '26×2.15 (54-559) · Ø koła ok. 666 · bieżnik 2,3 (zał.)' } ] },
+    { id: 'dth_czarne', nazwa: 'Maxxis DTH black', opis: 'niski bieżnik w jodełkę, czarny bok, szare napisy', kolor: '#161617', spec: '26×2.15 (54-559) · Ø koła ok. 666 · bieżnik 2,3 (zał.)' },
+    { id: 'jackrabbit', nazwa: 'CST Jack Rabbit', opis: 'XC, sześciokątne klocki, czarny bok, biały napis', kolor: '#111112', spec: '26×2.1 (54-559) · Ø koła ok. 666 · klocki 2,4–2,8 (zał.)' } ] },
   { id: 'korba', tytul: 'Korba', opcje: [
     { id: 'brak', nazwa: 'Brak', opis: 'bez napędu (korby, łańcuch, przerzutka, pedały)', ikona: '—' },
     { id: 'oryginalny', nazwa: 'Deore LX 5-ramienna', opis: 'zębatka 36T narrow-wide', ikona: 'LX',
@@ -193,7 +194,7 @@ function stylModelu() {
 }
 
 const root = new THREE.Group(); scene.add(root);
-let baza = null, kokpit = null, naped = null, siodlo = null, oponyDth = null;   // oponyDth: bieznik Maxxis DTH (zamiast klockow z bazy)
+let baza = null, kokpit = null, naped = null, siodlo = null, oponyB = null;   // oponyB: bieznik z osobnego pliku (DTH, Jack Rabbit) zamiast klockow z bazy
 
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -221,8 +222,12 @@ function wczytaj(url, onp) {
 const texLoader = new THREE.TextureLoader();
 const tekstura = url => { const t = texLoader.load(url); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const TEX_OPON = { brazowe: tekstura('tekstury/opona_brazowa.webp?v=2'), czarne: tekstura('tekstury/opona_czarna.webp?v=2'),
-                   dth_tan: tekstura('tekstury/opona_dth_tan.webp?v=5'), dth_czarne: tekstura('tekstury/opona_dth_czarna.webp?v=5') };
-const czyDth = (s = stan) => s.kola !== 'brak' && s.opony.startsWith('dth');
+                   dth_tan: tekstura('tekstury/opona_dth_tan.webp?v=5'), dth_czarne: tekstura('tekstury/opona_dth_czarna.webp?v=5'),
+                   jackrabbit: tekstura('tekstury/opona_jackrabbit.webp?v=2') };
+// opony z wlasnym bieznikiem (plik opony_<rower>_<wzor>.glb); Billy Bonkers = klocki w bazie
+const WZOR_OPONY = { dth_tan: 'dth', dth_czarne: 'dth', jackrabbit: 'jackrabbit' };
+const bieznik = (s = stan) => s.kola !== 'brak' && WZOR_OPONY[s.opony] || null;
+const inny = s => bieznik(s) !== (oponyB?.userData.wzor ?? null);
 
 // ------------------------------------------------------------------ materialy wariantow
 const std = (kolor, metal, rough, extra = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(kolor), metalness: metal, roughness: rough, ...extra });
@@ -267,7 +272,7 @@ function widocznosc() {
   const kola = stan.kola !== 'brak', opony = kola && stan.opony !== 'brak';
   if (baza) baza.traverse(o => {
     if (!o.isMesh) return; const n = nazwaObiektu(o);
-    if (/^Kolo_/.test(n)) o.visible = /opona_klocki/.test(n) ? opony && !czyDth() : /opona/.test(n) ? opony : kola;
+    if (/^Kolo_/.test(n)) o.visible = /opona_klocki/.test(n) ? opony && !bieznik() : /opona/.test(n) ? opony : kola;
     else if (/^Kaseta_/.test(n)) o.visible = kola;
     else if (n === 'Suport_os') o.visible = stan.korba !== 'brak';
   });
@@ -316,7 +321,7 @@ function zastosujKolory() {
     const mn = o.userData.matOrig ?? (o.userData.matOrig = o.material.name);
     if (mn === 'Guma_bok_zdjecie' || mn === 'Guma_bok_czarna') {
       const m = o.userData.matOpony ?? (o.userData.matOpony = new THREE.MeshStandardMaterial({ metalness: 0 }));
-      m.map = TEX_OPON[stan.opony] ?? null; m.roughness = /czarne/.test(stan.opony) ? 0.8 : 0.72; m.needsUpdate = true;
+      m.map = TEX_OPON[stan.opony] ?? null; m.roughness = /czarne|jackrabbit/.test(stan.opony) ? 0.8 : 0.72; m.needsUpdate = true;
       o.material = m;
     }
   });
@@ -333,7 +338,7 @@ async function zbuduj() {
     const kok = stan.mostek !== 'brak' ? `${stan.kierownica}_${stan.mostek}` : stan.hamulce !== 'brak' ? ROWERY[stan.rower].kokpitBaza : null;
     const pliki = [`modele/baza_${stan.rower}.glb`, kok && `modele/kokpit_${stan.rower}_${kok}.glb`,
                    stan.siodlo !== 'brak' && `modele/siodlo_${stan.rower}_${stan.siodlo}.glb`, stan.korba !== 'brak' && `modele/${plikNapedu()}.glb`,
-                   czyDth() && `modele/opony_${stan.rower}_dth.glb`];
+                   bieznik() && `modele/opony_${stan.rower}_${bieznik()}.glb`];
     const post = pliki.map(u => !u || cache.has(u) ? 1 : 0);
     const odswiez = () => { if (nr === ladowanie) pokazPostep(post.reduce((a, b) => a + b, 0) / post.length); };
     if (post.some(x => x < 1)) { elTxt.textContent = 'ŁADOWANIE'; odswiez(); elLoader.classList.remove('hidden'); stage.classList.add('laduje'); }
@@ -341,7 +346,7 @@ async function zbuduj() {
       u ? wczytaj(u, f => { post[i] = f; odswiez(); }).then(x => { post[i] = 1; odswiez(); return x; }) : null));
     if (nr !== ladowanie) return;
     root.clear(); for (const x of [b, k, sd, np, op]) if (x) root.add(x);
-    baza = b; kokpit = k ?? null; naped = np ?? null; siodlo = sd ?? null; oponyDth = op ?? null;
+    baza = b; kokpit = k ?? null; naped = np ?? null; siodlo = sd ?? null; oponyB = op ?? null; if (op) op.userData.wzor = bieznik();
     zastosujKolory();
     if (pierwszy) { ustawWidok('34', false); pierwszy = false; }
     ground.position.y = new THREE.Box3().setFromObject(b).min.y + 0.0005;
@@ -356,7 +361,7 @@ async function zbuduj() {
   for (const g of ['cross', 'miejska', 'jaskolka']) for (const m of ['wpuszczany', 'ahead']) reszta.push(`kokpit_${stan.rower}_${g}_${m}`);
   reszta.push(...['cross', 'miejska', 'jaskolka', 'bmx'].map(k => `kokpit_${stan.rower}_${k}_fomotor`), `kokpit_${stan.rower}_bmx_wpuszczany`, `kokpit_${stan.rower}_bmx_ahead`,
               `kokpit_${stan.rower}_riser318_ahead318`, `siodlo_${stan.rower}_oryginalne`, `siodlo_${stan.rower}_nowe`, `siodlo_${stan.rower}_wygodne`,
-              `naped_${stan.rower}_oryginalny`, `opony_${stan.rower}_dth`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
+              `naped_${stan.rower}_oryginalny`, `opony_${stan.rower}_dth`, `opony_${stan.rower}_jackrabbit`, ...['32', '34', '36', '38'].map(z => `naped_${stan.rower}_nowy${z}`));
   for (const n of reszta) setTimeout(() => wczytaj(`modele/${n}.glb`).catch(() => {}), 1500);
 }
 
@@ -474,7 +479,7 @@ function wybierz(g, v) {
     if (g === 'mostek') dopasujKierownice(stan);                                          // kierownica pasujaca do mostka
   }
   zapiszAdres(); rysujPanel(); ekran();
-  if (['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka', 'hamulce'].includes(g) || (['kola', 'opony'].includes(g) && czyDth() !== !!oponyDth)) zbuduj(); else zastosujKolory();
+  if (['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka', 'hamulce'].includes(g) || (['kola', 'opony'].includes(g) && inny(stan))) zbuduj(); else zastosujKolory();
 }
 // losowy build na wybranej ramie: kompletny rower (bez opcji 'brak'), kazda grupa po kolei, kierownica tylko pasujaca do mostka
 const los = a => a[Math.floor(Math.random() * a.length)];
@@ -494,7 +499,7 @@ document.getElementById('share').addEventListener('click', async e => {
   catch { e.target.textContent = 'SKOPIUJ ADRES Z PASKA'; }
   setTimeout(() => { e.target.textContent = 'KOPIUJ LINK DO KONFIGURACJI'; }, 1800);
 });
-addEventListener('hashchange', () => { const s = stanZAdresu(); const geo = ['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].some(k => s[k] !== stan[k]) || czyDth(s) !== !!oponyDth; stan = s; rysujPanel(); ekran(); geo ? zbuduj() : zastosujKolory(); });
+addEventListener('hashchange', () => { const s = stanZAdresu(); const geo = ['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].some(k => s[k] !== stan[k]) || inny(s); stan = s; rysujPanel(); ekran(); geo ? zbuduj() : zastosujKolory(); });
 
 // ------------------------------------------------------------------ widok rozstrzelony (explode)
 // Kazda czesc (wezel GLB) odjezdza w swoja strone: kola na boki ramy, opony z obreczy, naped na zewnatrz, siodlo w gore,
@@ -517,7 +522,7 @@ function kierunek(n, c) {
 }
 function rozstrzel() {
   const k = expT * expT * (3 - 2 * expT);                    // gladki start i koniec
-  for (const r of [baza, kokpit, naped, siodlo, oponyDth]) {
+  for (const r of [baza, kokpit, naped, siodlo, oponyB]) {
     if (!r) continue;
     for (const o of r.children) {
       if (!o.userData.exp) {

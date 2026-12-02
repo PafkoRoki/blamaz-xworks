@@ -1,9 +1,10 @@
-# Tekstura boku opony Maxxis DTH 26x2.15 (tanwall i czarna) w ukladzie tekstur Billy Bonkers z konfiguratora:
+# Tekstury bokow opon: Maxxis DTH 26x2.15 (tanwall i czarna), CST Jack Rabbit 26x2.1 (czarna, bialy napis)
+# w ukladzie tekstur Billy Bonkers z konfiguratora:
 #   8192 x 256 px, u = kat wokol osi kola (napis lustrzany w obrazie, na kole czyta sie poprawnie),
 #   v: gorny wiersz = zewnetrzny promien 313,1 mm, dolny = 285,3 mm (ramy/giant-terrago/tekstury/opona_bok.json).
 # Rozdzielczosc NIEkwadratowa: poziomo ok. 0,230 mm/px (obwod przy r~300), pionowo 0,108 mm/px -> napisy skalowane osobno.
 # Napisy i kolory odczytane ze zdjec uzytkownika [ZDJECIE]; wymiary liter zalozone [ZAL.].
-# Uruchomienie: python opona_dth_tekstura.py  -> docs/tekstury/opona_dth_tan.webp, opona_dth_czarna.webp
+# Uruchomienie: python opona_tekstury.py  -> docs/tekstury/opona_dth_tan.webp, opona_dth_czarna.webp, opona_jackrabbit.webp
 import os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
@@ -79,3 +80,18 @@ def tekstura(bok, napis, logo, logo_obrys, nazwa):
 
 tekstura((176, 122, 78), (16, 16, 17, 255), (92, 108, 128, 255), (236, 236, 232, 255), "opona_dth_tan.webp")
 tekstura((22, 22, 23), (168, 170, 174, 255), (120, 124, 130, 255), (210, 210, 206, 255), "opona_dth_czarna.webp")
+
+def jackrabbit(nazwa):
+    # CST Jack Rabbit: caly bok czarny, duzy bialy napis CST JACK RABBIT (grube, szerokie litery) [ZDJECIE];
+    # jeden napis u gory kola; wys. liter ok. 14 mm, dl. napisu ok. 240 mm po obwodzie [ZAL. ze zdjecia]
+    im = Image.new("RGB", (W, H), (21, 21, 22))
+    szum = Image.effect_noise((W, H), 9).convert("L")
+    im = Image.blend(im, Image.merge("RGB", (szum,) * 3), 0.03).filter(ImageFilter.GaussianBlur(0.6))
+    st = stempel("CST JACK RABBIT", F_MAXXIS, 14.0, (236, 236, 233, 255), pochyl=0.08, odstep=0.04, szer_mm=240)
+    sr = 112                                 # srodek widocznego boku (~301 mm: od obreczy 286 do bieznika ~316)
+    x = round(0.25 * W - st.size[0] / 2); y = round(sr - st.size[1] / 2)   # u=0,25: gora kola
+    im.paste(st, (x, y), st)
+    p = os.path.join(OUT, nazwa)
+    im.save(p, quality=88, method=6); print(p, im.size)
+
+jackrabbit("opona_jackrabbit.webp")
