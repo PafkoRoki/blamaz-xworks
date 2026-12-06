@@ -151,6 +151,9 @@ button { font: inherit; color: inherit; }
 .share:active { transform: translateY(1px); }
 .losuj { margin: 0 0 14px; background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }   /* jasniejsza magenta: kontrast AA na ciemnym panelu */
 .losuj:hover { background: var(--accent); color: #fff; }
+.pdf { margin-top: 8px; background: transparent; color: var(--accent-ink); border-color: var(--accent-ink); }   /* drugorzedny: jak LOSOWY BUILD */
+.pdf:hover { background: var(--accent); color: #fff; }
+.pdf:disabled { opacity: .7; cursor: progress; }
 .foot { margin: 18px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.5; }
 
 @media (prefers-reduced-motion: reduce) { .ld-bar::before { transition: none; } }

@@ -540,6 +540,181 @@ document.getElementById('share').addEventListener('click', async e => {
   catch { e.target.textContent = 'SKOPIUJ ADRES Z PASKA'; }
   setTimeout(() => { e.target.textContent = 'KOPIUJ LINK DO KONFIGURACJI'; }, 1800);
 });
+
+// ------------------------------------------------------------------ specyfikacja PDF (A4)
+// Strona A4 rysowana na plotnie 2D (systemowa Helvetica/Arial - polskie znaki bez osadzania fontu), zapisana jako JPEG
+// i zawinieta w minimalny plik PDF (bez bibliotek). Na dole klikalny link do tej konfiguracji.
+const A4 = { w: 1240, h: 1754, pt: [595.28, 841.89] };            // 150 dpi
+const PDF_M = 96;                                                  // margines strony [px]
+const PDF_KOL = { ink: '#1a1a1c', muted: '#6e6b66', linia: '#d9d5cc', akcent: '#b0106e' };
+const tekst = s => { const d = document.createElement('div'); d.innerHTML = String(s); return d.textContent; };
+
+// zrzut roweru z biezacego widoku kamery, w wyzszej rozdzielczosci, przyciety do tego, co widac
+function zrzutRoweru(szer = 1800) {
+  const w = canvas.clientWidth, pr = renderer.getPixelRatio();
+  const rysuj = () => cartoon ? outline.render(scene, camera) : renderer.render(scene, camera);
+  renderer.setPixelRatio(Math.min(szer / w, 6)); rysuj();
+  const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(canvas, 0, 0);
+  renderer.setPixelRatio(pr); rysuj();
+  const { data } = x.getImageData(0, 0, c.width, c.height);
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y += 2) for (let xx = 0; xx < c.width; xx += 2) {
+    if (data[(y * c.width + xx) * 4 + 3] > 10) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return null;
+  const p = 12; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(c.width, x1 + p); y1 = Math.min(c.height, y1 + p);
+  const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o;
+}
+
+// lamanie tekstu do szerokosci (po slowach; za dlugie slowo - po znakach)
+function zlam(x, t, maxW) {
+  const linie = []; let l = '';
+  for (const slowo of String(t).split(' ')) {
+    const prob = l ? l + ' ' + slowo : slowo;
+    if (x.measureText(prob).width <= maxW) { l = prob; continue; }
+    if (l) linie.push(l);
+    l = slowo;
+    while (x.measureText(l).width > maxW) {
+      let n = l.length; while (n > 1 && x.measureText(l.slice(0, n)).width > maxW) n--;
+      linie.push(l.slice(0, n)); l = l.slice(n);
+    }
+  }
+  if (l) linie.push(l);
+  return linie;
+}
+
+async function wczytajObraz(src) {
+  const img = new Image(); img.src = src;
+  try { await img.decode(); return img; } catch { return null; }
+}
+
+async function stronySpecyfikacji() {
+  const r = ROWERY[stan.rower], F = getComputedStyle(document.body).fontFamily;
+  const font = (wag, px) => `${wag} ${px}px ${F}`;
+  const logo = await wczytajObraz('logo.svg?v=2');
+  const zrzut = zrzutRoweru();
+  const adres = location.href, data = new Date().toLocaleDateString('pl-PL');
+  const wiersze = GRUPY.filter(g => aktywna(g) && stan[g.id] !== 'brak').map(g => {
+    const o = g.opcje.find(x => x.id === stan[g.id]);
+    return { etykieta: g.tytul, nazwa: tekst(nazwaOpcji(g.id, stan[g.id])), spec: o ? tekst(specOpcji(o)) : '', opis: o?.opis ? tekst(o.opis) : '' };
+  });
+
+  const strony = [];
+  let x, y, nr = 0;
+  const nowa = () => {
+    const c = document.createElement('canvas'); c.width = A4.w; c.height = A4.h;
+    x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, A4.w, A4.h); x.textBaseline = 'alphabetic';
+    strony.push({ c, linki: [] }); nr++;
+    // naglowek: paski + logo bLMz + WORKS, po prawej data
+    const pasy = ['#d2462e', '#e6a23c', '#f0d75a', '#3fae7a', '#3b7fd1'];
+    x.save(); x.translate(PDF_M + 8, PDF_M); x.transform(1, 0, -0.45, 1, 0, 0);
+    pasy.forEach((k, i) => { x.fillStyle = k; x.fillRect(i * 18, -26, 18, 26); }); x.restore();
+    let lx = PDF_M + 112;
+    if (logo) { const lh = 26, lw = lh * 165.74 / 28.06; x.drawImage(logo, lx, PDF_M - lh, lw, lh); lx += lw + 14; }
+    x.fillStyle = PDF_KOL.ink; x.font = font(700, 26); x.fillText('WORKS', lx, PDF_M - 2);
+    x.fillStyle = PDF_KOL.muted; x.font = font(400, 20); x.textAlign = 'right';
+    x.fillText(`Specyfikacja buildu · ${data}`, A4.w - PDF_M, PDF_M - 4); x.textAlign = 'left';
+    x.fillStyle = PDF_KOL.ink; x.fillRect(PDF_M, PDF_M + 22, A4.w - 2 * PDF_M, 2);
+    y = PDF_M + 22 + 60;
+  };
+  const stopka = (s, i, n) => {
+    const k = s.c.getContext('2d'), dol = A4.h - PDF_M;
+    k.fillStyle = PDF_KOL.linia; k.fillRect(PDF_M, dol - 118, A4.w - 2 * PDF_M, 1);
+    k.fillStyle = PDF_KOL.muted; k.font = font(700, 17); k.fillText('KONFIGURACJA ONLINE', PDF_M, dol - 86);
+    k.font = font(400, 17); k.textAlign = 'right'; k.fillText(`${i + 1} / ${n}`, A4.w - PDF_M, dol - 86); k.textAlign = 'left';
+    k.fillStyle = PDF_KOL.akcent; k.font = font(400, 17);
+    const linie = zlam(k, adres, A4.w - 2 * PDF_M).slice(0, 3);
+    linie.forEach((l, j) => k.fillText(l, PDF_M, dol - 58 + j * 22));
+    s.linki.push({ x: PDF_M, y: dol - 76, w: A4.w - 2 * PDF_M, h: linie.length * 22 + 6, url: adres });
+    k.fillStyle = PDF_KOL.muted; k.font = font(400, 15);
+    k.fillText('Modele proceduralne (Blender + Python) na podstawie skanów i zdjęć prawdziwych ram. Wymiary oznaczone „zał.” są założone.', PDF_M, dol + 10);
+  };
+  const DOL = A4.h - PDF_M - 140;                                 // ponizej tylko stopka
+
+  nowa();
+  // tytul roweru
+  x.fillStyle = PDF_KOL.muted; x.font = font(500, 20); x.fillText(r.nr.toUpperCase(), PDF_M, y);
+  x.fillStyle = PDF_KOL.ink; x.font = font(700, 58); x.fillText(r.tytul, PDF_M, y + 62);
+  x.fillStyle = PDF_KOL.muted; x.font = font(500, 22); x.fillText(r.pod, PDF_M, y + 98);
+  y += 130;
+  // zrzut roweru (biezacy widok)
+  const boxW = A4.w - 2 * PDF_M, boxH = 560;
+  if (zrzut) {
+    const s = Math.min(boxW / zrzut.width, boxH / zrzut.height);
+    const w = zrzut.width * s, h = zrzut.height * s;
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(zrzut, PDF_M + (boxW - w) / 2, y + (boxH - h) / 2, w, h);
+  }
+  y += boxH + 50;
+  // tabela specyfikacji
+  x.fillStyle = PDF_KOL.ink; x.font = font(700, 24); x.fillText('SPECYFIKACJA', PDF_M, y);
+  y += 16; x.fillRect(PDF_M, y, A4.w - 2 * PDF_M, 2); y += 40;
+  const kolL = PDF_M, kolP = PDF_M + 300, szerP = A4.w - PDF_M - kolP;
+  for (const w of wiersze) {
+    x.font = font(700, 24); const ln = zlam(x, w.nazwa, szerP);
+    x.font = font(400, 19); const lo = w.opis ? zlam(x, w.opis, szerP) : [];
+    const ls = w.spec ? zlam(x, w.spec, szerP) : [];
+    x.font = font(700, 17); const le = zlam(x, w.etykieta.toUpperCase(), kolP - kolL - 24);   // etykieta lamana w swojej kolumnie
+    const h = Math.max(ln.length * 30 + lo.length * 26 + ls.length * 26, le.length * 22) + 26;
+    if (y + h > DOL) nowa();
+    x.fillStyle = PDF_KOL.muted; x.font = font(700, 17); le.forEach((l, j) => x.fillText(l, kolL, y + j * 22));
+    let yy = y;
+    x.fillStyle = PDF_KOL.ink; x.font = font(700, 24); ln.forEach(l => { x.fillText(l, kolP, yy + 2); yy += 30; });
+    x.fillStyle = '#3d3b38'; x.font = font(400, 19); lo.forEach(l => { x.fillText(l, kolP, yy); yy += 26; });
+    x.fillStyle = PDF_KOL.muted; ls.forEach(l => { x.fillText(l, kolP, yy); yy += 26; });
+    y = Math.max(yy, y + le.length * 22) + 4;
+    x.fillStyle = PDF_KOL.linia; for (let d = PDF_M; d < A4.w - PDF_M; d += 10) x.fillRect(d, y, 5, 1);
+    y += 34;
+  }
+  strony.forEach((s, i) => stopka(s, i, strony.length));
+  return strony;
+}
+
+// minimalny PDF: kazda strona = jeden obraz JPEG na cala strone + adnotacje-linki
+async function zlozPdf(strony, tytul) {
+  const enc = new TextEncoder(), czesci = [], ofs = []; let dl = 0;
+  const dodaj = d => { const b = typeof d === 'string' ? enc.encode(d) : d; czesci.push(b); dl += b.length; };
+  const obiekt = (n, ...t) => { ofs[n] = dl; dodaj(`${n} 0 obj\n`); t.forEach(dodaj); dodaj('\nendobj\n'); };
+  const hex16 = s => '<FEFF' + [...s].map(ch => { const c = ch.codePointAt(0); return c > 0xffff ? '003F' : c.toString(16).padStart(4, '0'); }).join('').toUpperCase() + '>';
+  const strPdf = s => '(' + s.replace(/[\\()]/g, m => '\\' + m) + ')';
+  const [W, H] = A4.pt, sx = W / A4.w, sy = H / A4.h, n = strony.length;
+  dodaj('%PDF-1.4\n'); dodaj(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obiekt(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obiekt(2, `<< /Type /Pages /Count ${n} /Kids [${strony.map((_, i) => `${4 + i * 3} 0 R`).join(' ')}] >>`);
+  obiekt(3, `<< /Title ${hex16(tytul)} /Creator ${hex16('BLMZ WORKS')} /Producer ${hex16('BLMZ WORKS / xbike-builder')} >>`);
+  for (let i = 0; i < n; i++) {
+    const s = strony[i], b = 4 + i * 3;
+    const jpg = new Uint8Array(await (await new Promise(ok => s.c.toBlob(ok, 'image/jpeg', 0.9))).arrayBuffer());
+    const annots = s.linki.map(l => `<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [${(l.x * sx).toFixed(2)} ${(H - (l.y + l.h) * sy).toFixed(2)} ${((l.x + l.w) * sx).toFixed(2)} ${(H - l.y * sy).toFixed(2)}] /A << /S /URI /URI ${strPdf(l.url)} >> >>`).join(' ');
+    obiekt(b, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${b + 2} 0 R >> >> /Contents ${b + 1} 0 R${annots ? ` /Annots [${annots}]` : ''} >>`);
+    const tresc = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+    obiekt(b + 1, `<< /Length ${tresc.length} >>\nstream\n${tresc}\nendstream`);
+    obiekt(b + 2, `<< /Type /XObject /Subtype /Image /Width ${A4.w} /Height ${A4.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg, '\nendstream');
+  }
+  const ile = 4 + n * 3, xref = dl;
+  dodaj(`xref\n0 ${ile}\n0000000000 65535 f \n` + ofs.slice(1, ile).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join(''));
+  dodaj(`trailer\n<< /Size ${ile} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(czesci, { type: 'application/pdf' });
+}
+
+const elPdf = document.getElementById('pdf');
+elPdf.addEventListener('click', async () => {
+  if (elPdf.disabled) return;
+  zapiszAdres(); elPdf.disabled = true; elPdf.textContent = 'GENERUJĘ PDF…';
+  try {
+    const r = ROWERY[stan.rower];
+    const blob = await zlozPdf(await stronySpecyfikacji(), `BLMZ WORKS – ${r.nazwa} – specyfikacja`);
+    const plik = `BLMZ-WORKS_${r.nazwa.replace(/\s+/g, '-')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = plik; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    elPdf.textContent = 'POBRANO ✓';
+  } catch (e) { console.error(e); elPdf.textContent = 'NIE UDAŁO SIĘ – SPRÓBUJ PONOWNIE'; }
+  setTimeout(() => { elPdf.disabled = false; elPdf.textContent = 'POBIERZ SPECYFIKACJĘ PDF'; }, 1800);
+});
 addEventListener('hashchange', () => { const s = stanZAdresu(); const geo = ['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].some(k => s[k] !== stan[k]) || inny(s); stan = s; rysujPanel(); ekran(); geo ? zbuduj() : zastosujKolory(); });
 
 // ------------------------------------------------------------------ widok rozstrzelony (explode)

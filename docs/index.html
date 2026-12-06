@@ -12,7 +12,7 @@
 <script>
   try { const t = localStorage.getItem('xbike-motyw'); if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.dataset.theme = 'light'; } catch (e) {}
 </script>
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
@@ -61,6 +61,7 @@
       <h2>TWÓJ BUILD</h2>
       <ul id="summary"></ul>
       <button class="share" id="share">KOPIUJ LINK DO KONFIGURACJI</button>
+      <button class="share pdf" id="pdf" type="button">POBIERZ SPECYFIKACJĘ PDF</button>
     </div>
     <p class="foot">
       Modele proceduralne (Blender + Python) na podstawie skanów i zdjęć prawdziwych ram. Projekt fanowski, niezwiązany
@@ -69,6 +70,6 @@
   </aside>
 </main>
 
-<script type="module" src="app.js?v=73"></script>
+<script type="module" src="app.js?v=75"></script>
 </body>
 </html>
