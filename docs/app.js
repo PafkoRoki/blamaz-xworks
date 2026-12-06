@@ -715,6 +715,194 @@ elPdf.addEventListener('click', async () => {
   } catch (e) { console.error(e); elPdf.textContent = 'NIE UDAŁO SIĘ – SPRÓBUJ PONOWNIE'; }
   setTimeout(() => { elPdf.disabled = false; elPdf.textContent = 'POBIERZ SPECYFIKACJĘ PDF'; }, 1800);
 });
+// ------------------------------------------------------------------ karta projektu (holo)
+// Kolekcjonerska karta buildu: awers rysowany na plotnie 2D (zrzut roweru, nazwa, czesci, geometria), w oknie
+// pokazany z efektem holo (CSS: przechyl 3D za wskaznikiem, teczowa folia na ramce i oknie z rowerem, brokat, odblask).
+// PNG do pobrania to sam awers (bez ruchomej folii; w ramce zostaje stala pastelowa tecza).
+const KARTA = { w: 750, h: 1050, s: 2 };                           // proporcje karty kolekcjonerskiej 63×88 mm
+const KARTA_ART = { x: 48, y: 124, w: 654, h: 400 };               // okno z rowerem (folia CSS uzywa tych samych liczb)
+const prost = (x, X, Y, W, H, R) => { x.beginPath(); x.roundRect(X, Y, W, H, R); };
+const paski = (x, X, Y, w, h) => {                                 // skosne teczowe paski jak w naglowku strony
+  x.save(); x.translate(X, Y); x.transform(1, 0, -0.45, 1, 0, 0);
+  ['#d2462e', '#e6a23c', '#f0d75a', '#3fae7a', '#3b7fd1'].forEach((k, i) => { x.fillStyle = k; x.fillRect(i * w, -h, w, h); });
+  x.restore();
+};
+// tekst w jednej linii: zmniejsza font do min, potem ucina z wielokropkiem
+function wpasuj(x, t, maxW, wag, px, min, F) {
+  for (let p = px; p >= min; p--) { x.font = `${wag} ${p}px ${F}`; if (x.measureText(t).width <= maxW) return t; }
+  while (t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t + '…';
+}
+
+async function rysujKarte() {
+  const r = ROWERY[stan.rower], F = getComputedStyle(document.body).fontFamily;
+  const font = (wag, px) => `${wag} ${px}px ${F}`;
+  const logo = await wczytajObraz('logo.svg?v=2');
+  const zrzut = zrzutRoweru(1600);
+  const { w: W, h: H, s: S } = KARTA, M = 48, A = KARTA_ART;
+  const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d'); x.scale(S, S); x.textBaseline = 'alphabetic';
+
+  // ramka: srebro z pastelowa tecza (na zywo przykryta folia CSS)
+  let g = x.createLinearGradient(0, 0, W, H);
+  ['#ebe8e2', '#c9d8e8', '#e8cfe1', '#f2e6c2', '#cde8d7', '#dcd8d0', '#b5b2ac'].forEach((k, i, a) => g.addColorStop(i / (a.length - 1), k));
+  x.fillStyle = g; prost(x, 0, 0, W, H, 36); x.fill();
+  x.fillStyle = '#f3f0e9'; prost(x, 22, 22, W - 44, H - 44, 20); x.fill();
+
+  // naglowek: rok nad nazwa, po prawej numer karty
+  const [nrKarty, rok] = r.nr.split('·').map(s => s.trim());
+  x.fillStyle = '#6e6b66'; x.font = font(700, 15); x.fillText(`BUILD · ${rok ?? ''}`, M, 62);
+  x.fillStyle = '#1a1a1c'; x.fillText(wpasuj(x, r.tytul, W - 2 * M - 120, 700, 44, 28, F), M, 104);
+  x.textAlign = 'right'; x.fillStyle = '#6e6b66'; x.font = font(700, 13); x.fillText('NR', W - M, 62);
+  x.fillStyle = '#b0106e'; x.font = font(700, 40); x.fillText(nrKarty, W - M, 104); x.textAlign = 'left';
+
+  // okno z rowerem: ciemny kineskop z liniami, zrzut z biezacego widoku
+  x.fillStyle = '#b9b3a7'; prost(x, A.x - 6, A.y - 6, A.w + 12, A.h + 12, 10); x.fill();
+  x.save(); prost(x, A.x, A.y, A.w, A.h, 6); x.clip();
+  g = x.createRadialGradient(A.x + A.w / 2, A.y + A.h * 0.45, 20, A.x + A.w / 2, A.y + A.h / 2, A.w * 0.7);
+  g.addColorStop(0, '#2c2b2a'); g.addColorStop(0.6, '#161616'); g.addColorStop(1, '#070707');
+  x.fillStyle = g; x.fillRect(A.x, A.y, A.w, A.h);
+  x.fillStyle = 'rgba(255,255,255,.025)'; for (let yy = A.y; yy < A.y + A.h; yy += 4) x.fillRect(A.x, yy, A.w, 1);
+  if (zrzut) {
+    const p = 22, s = Math.min((A.w - 2 * p) / zrzut.width, (A.h - 2 * p) / zrzut.height), w = zrzut.width * s, h = zrzut.height * s;
+    x.imageSmoothingQuality = 'high'; x.drawImage(zrzut, A.x + (A.w - w) / 2, A.y + (A.h - h) / 2, w, h);
+  }
+  paski(x, A.x + 22, A.y + 30, 10, 14);
+  x.restore();
+
+  // wstega pod oknem: podtytul + opis ramy
+  const wy = A.y + A.h + 14;
+  g = x.createLinearGradient(M, 0, W - M, 0); g.addColorStop(0, '#d4d0c8'); g.addColorStop(0.5, '#ece9e3'); g.addColorStop(1, '#cfcac1');
+  x.fillStyle = g; prost(x, M + 20, wy, W - 2 * M - 40, 30, 4); x.fill();
+  x.fillStyle = '#3d3b38'; x.textAlign = 'center';
+  x.fillText(wpasuj(x, tekst(`${r.pod} · ${r.opis}`), W - 2 * M - 70, 'italic 600', 15, 11, F), W / 2, wy + 21); x.textAlign = 'left';
+
+  // czesci (jak „ataki” na karcie): etykieta grupy + nazwa czesci, font dobierany tak, zeby wszystko weszlo
+  // kolory i zebatka dopisane do swojej czesci (krotsza lista): „Deore LX 5-ramienna · srebrny szczotkowany”
+  const DOPISZ = { zebatka: 'korba', korbaKolor: 'korba', sztycaKolor: 'siodlo', kierownicaKolor: 'kierownica', mostekKolor: 'mostek' };
+  const wiersze = [], wg = {};
+  for (const g of GRUPY) {
+    if (g.id === 'rower' || !aktywna(g) || stan[g.id] === 'brak') continue;
+    const o = g.opcje.find(q => q.id === stan[g.id]), nazwa = tekst(nazwaOpcji(g.id, stan[g.id]));
+    const cel = wg[DOPISZ[g.id]];
+    if (cel) { cel.nazwa += ' · ' + (g.id === 'zebatka' ? nazwa : nazwa.toLowerCase()); if (o?.kolor) cel.kolor = o.kolor; continue; }
+    wg[g.id] = { etykieta: (g.id === 'siodlo' ? 'Siodło / sztyca' : g.tytul).toUpperCase(), nazwa, kolor: o?.kolor };
+    wiersze.push(wg[g.id]);
+  }
+  const Y0 = wy + 58, Y1 = 900, kolN = M + 200, szerN = W - M - kolN, szerE = kolN - M - 34;
+  let uklad = null;
+  for (let fs = 24; fs >= 13 && !uklad; fs--) {
+    const fe = Math.round(fs * 0.74), lista = [];
+    let h = 0;
+    for (const w of wiersze) {
+      x.font = font(700, fs); const ln = zlam(x, w.nazwa, szerN).slice(0, 2);
+      x.font = font(700, fe); const le = zlam(x, w.etykieta, szerE).slice(0, 2);
+      const wys = Math.max(ln.length * fs * 1.22, le.length * fe * 1.3) + fs * 0.55;
+      lista.push({ ...w, ln, le, wys }); h += wys;
+    }
+    if (h <= Y1 - Y0 || fs === 13) uklad = { fs, fe, lista };
+  }
+  x.fillStyle = '#1a1a1c'; x.fillRect(M, Y0 - 24, W - 2 * M, 2);
+  if (!wiersze.length) {
+    x.fillStyle = '#6e6b66'; x.font = font(500, 19); x.fillText('Goła rama — części dobierzesz w konfiguratorze.', M, Y0 + 20);
+  } else {
+    let y = Y0, reszta = 0;
+    for (const w of uklad.lista) {
+      if (y + w.wys > Y1 + 6) { reszta++; continue; }
+      const fs = uklad.fs, fe = uklad.fe;
+      if (w.kolor) { x.fillStyle = w.kolor; x.beginPath(); x.arc(M + 8, y - fe * 0.35, 7, 0, 7); x.fill(); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = 1; x.stroke(); }
+      else { x.fillStyle = '#c9c4ba'; x.beginPath(); x.arc(M + 8, y - fe * 0.35, 3, 0, 7); x.fill(); }
+      x.fillStyle = '#6e6b66'; x.font = font(700, fe); w.le.forEach((l, j) => x.fillText(l, M + 26, y + j * fe * 1.3));
+      x.fillStyle = '#1a1a1c'; x.font = font(700, fs); w.ln.forEach((l, j) => x.fillText(l, kolN, y + j * fs * 1.22));
+      y += w.wys;
+    }
+    if (reszta) { x.fillStyle = '#6e6b66'; x.font = font(600, 14); x.textAlign = 'right'; x.fillText(`+ ${reszta} więcej w specyfikacji PDF`, W - M, Y1 + 4); x.textAlign = 'left'; }
+  }
+
+  // stopka: geometria ramy drobnym drukiem, logo, data
+  x.fillStyle = '#d9d5cc'; x.fillRect(M, 916, W - 2 * M, 1);
+  x.fillStyle = '#6e6b66'; x.font = font(400, 13);
+  zlam(x, tekst(r.spec), W - 2 * M).slice(0, 2).forEach((l, j) => x.fillText(l, M, 940 + j * 18));
+  paski(x, M + 6, 1002, 9, 16);
+  let lx = M + 62;
+  if (logo) { const lh = 18, lw = lh * 165.74 / 28.06; x.drawImage(logo, lx, 1002 - lh, lw, lh); lx += lw + 9; }
+  x.fillStyle = '#1a1a1c'; x.font = font(700, 18); x.fillText('WORKS', lx, 1001);
+  x.fillStyle = '#6e6b66'; x.font = font(500, 14); x.textAlign = 'right';
+  x.fillText(`${wiersze.length} części · ${new Date().toLocaleDateString('pl-PL')}`, W - M, 1000); x.textAlign = 'left';
+  return c;
+}
+
+// brokat: drobne iskry na przezroczystym tle (kafelek CSS)
+function teksturaBrokatu() {
+  const c = document.createElement('canvas'); c.width = c.height = 160;
+  const x = c.getContext('2d');
+  for (let i = 0; i < 260; i++) {
+    const a = Math.random() ** 3, r = Math.random() < 0.08 ? 1.6 : 0.8;
+    x.fillStyle = `rgba(255,255,255,${(0.25 + a * 0.75).toFixed(2)})`;
+    x.beginPath(); x.arc(Math.random() * 160, Math.random() * 160, r, 0, 7); x.fill();
+  }
+  return c.toDataURL('image/png');
+}
+
+const elKartaBtn = document.getElementById('karta-btn'), elKartaOkno = document.getElementById('karta-okno');
+const elKarta = document.getElementById('karta'), elKartaImg = document.getElementById('karta-img');
+const elKartaPng = document.getElementById('karta-png'), elKartaZamknij = document.getElementById('karta-zamknij');
+const spokoj = matchMedia('(prefers-reduced-motion: reduce)');
+let kartaPlotno = null, kartaUrl = null, kartaCel = null, kartaRaf = 0, kartaPoz = { x: 0.5, y: 0.5, o: 0 };
+elKarta.style.setProperty('--brokat', `url(${teksturaBrokatu()})`);
+
+function kartaKlatka(t) {
+  // bez wskaznika karta sama lekko sie kolysze (chyba ze system prosi o ograniczenie ruchu)
+  const cel = kartaCel ?? (spokoj.matches ? { x: 0.5, y: 0.5, o: 0.2 }
+    : { x: 0.5 + 0.22 * Math.sin(t / 1400), y: 0.5 + 0.16 * Math.sin(t / 1100 + 1), o: 0.35 });
+  const k = kartaCel ? 0.22 : 0.06;
+  for (const q of ['x', 'y', 'o']) { kartaPoz[q] += (cel[q] - kartaPoz[q]) * k; if (!Number.isFinite(kartaPoz[q])) kartaPoz[q] = 0.5; }
+  const { x, y, o } = kartaPoz, s = elKarta.style;
+  s.setProperty('--mx', (x * 100).toFixed(2) + '%'); s.setProperty('--my', (y * 100).toFixed(2) + '%');
+  s.setProperty('--rx', ((0.5 - y) * 22).toFixed(2) + 'deg'); s.setProperty('--ry', ((x - 0.5) * 26).toFixed(2) + 'deg');
+  s.setProperty('--o', o.toFixed(3));
+  s.setProperty('--d', Math.min(1, Math.hypot(x - 0.5, y - 0.5) * 2).toFixed(3));   // odleglosc od srodka (sila brokatu)
+  kartaRaf = requestAnimationFrame(kartaKlatka);
+}
+const kartaWskaznik = e => {
+  const b = elKarta.getBoundingClientRect(), c = v => Math.min(1, Math.max(0, v));
+  const x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+  if (Number.isFinite(x) && Number.isFinite(y)) kartaCel = { x: c(x), y: c(y), o: 1 };   // zdarzenie bez wspolrzednych pomijane
+};
+elKarta.addEventListener('pointerdown', e => { elKarta.setPointerCapture(e.pointerId); kartaWskaznik(e); });
+elKarta.addEventListener('pointermove', kartaWskaznik);
+for (const ev of ['pointerleave', 'pointerup', 'pointercancel']) elKarta.addEventListener(ev, e => { if (ev !== 'pointerup' || e.pointerType !== 'mouse') kartaCel = null; });
+
+function zamknijKarte() {
+  elKartaOkno.hidden = true; cancelAnimationFrame(kartaRaf); kartaCel = null;
+  document.body.classList.remove('bez-przewijania'); elKartaBtn.focus();
+}
+elKartaBtn.addEventListener('click', async () => {
+  if (elKartaBtn.disabled) return;
+  zapiszAdres(); elKartaBtn.disabled = true; elKartaBtn.textContent = 'TWORZĘ KARTĘ…';
+  try {
+    kartaPlotno = await rysujKarte();
+    const blob = await new Promise(ok => kartaPlotno.toBlob(ok, 'image/png'));
+    if (kartaUrl) URL.revokeObjectURL(kartaUrl);
+    kartaUrl = URL.createObjectURL(blob); elKartaImg.src = kartaUrl; await elKartaImg.decode();
+    elKartaImg.alt = `Karta kolekcjonerska ${ROWERY[stan.rower].nazwa}`;
+    kartaPoz = { x: 0.5, y: 0.5, o: 0 };
+    elKartaOkno.hidden = false; document.body.classList.add('bez-przewijania');
+    cancelAnimationFrame(kartaRaf); kartaRaf = requestAnimationFrame(kartaKlatka);
+    elKartaZamknij.focus();
+  } catch (e) { console.error(e); alert('Nie udało się stworzyć karty. Spróbuj ponownie.'); }
+  elKartaBtn.disabled = false; elKartaBtn.textContent = 'KARTA KOLEKCJONERSKA';
+});
+elKartaZamknij.addEventListener('click', zamknijKarte);
+elKartaOkno.addEventListener('click', e => { if (e.target === elKartaOkno) zamknijKarte(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !elKartaOkno.hidden) zamknijKarte(); });
+elKartaPng.addEventListener('click', () => {
+  if (!kartaUrl) return;
+  const a = document.createElement('a');
+  a.href = kartaUrl; a.download = `BLMZ-WORKS_karta_${ROWERY[stan.rower].nazwa.replace(/\s+/g, '-')}_${new Date().toISOString().slice(0, 10)}.png`;
+  document.body.append(a); a.click(); a.remove();
+});
+
 addEventListener('hashchange', () => { const s = stanZAdresu(); const geo = ['rower', 'kierownica', 'mostek', 'siodlo', 'korba', 'zebatka'].some(k => s[k] !== stan[k]) || inny(s); stan = s; rysujPanel(); ekran(); geo ? zbuduj() : zastosujKolory(); });
 
 // ------------------------------------------------------------------ widok rozstrzelony (explode)

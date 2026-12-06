@@ -196,3 +196,41 @@ button { font: inherit; color: inherit; }
   :root { --r-panel: 26px; --r-przycisk: 14px; --r-opcja: 11px; --r-mala: 5px; }
   .panel, .opt, .opt .ekw, .share { corner-shape: squircle; }
 }
+
+/* ------------------------------------------------------------------ karta projektu (holo) */
+/* awers to obraz z plotna (750×1050 jednostek); folia i odblask to warstwy CSS sterowane z app.js:
+   --mx/--my pozycja wskaznika, --rx/--ry przechyl, --o sila efektu, --d odleglosc od srodka */
+.karta-okno { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 36px; padding: 16px; background: rgba(5, 5, 5, .84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.karta-okno[hidden] { display: none; }
+body.bez-przewijania { overflow: hidden; }
+.karta-scena { perspective: 1100px; }
+.karta { --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; --o: 0; --d: 0;
+  position: relative; width: min(380px, 84vw, calc((100dvh - 190px) * .7143)); aspect-ratio: 750 / 1050;
+  border-radius: 4.8% / 3.43%; overflow: hidden; isolation: isolate; touch-action: none; cursor: grab; user-select: none;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); will-change: transform;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .08); }
+.karta img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+.karta-folia, .karta-folia-art, .karta-blysk { position: absolute; inset: 0; pointer-events: none; }
+/* folia na ramce: teczowe pasy przesuwajace sie z przechylem */
+.karta-folia { padding: 2.93%;
+  background: repeating-linear-gradient(115deg, #ff6f8e 0%, #ffcf6b 4%, #9dff8a 8%, #63e2ff 12%, #a98bff 16%, #ff7ad9 20%, #ff6f8e 24%)
+    var(--mx) var(--my) / 320% 320%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mix-blend-mode: color-dodge; opacity: calc(.35 + var(--o) * .45); }
+/* folia w oknie z rowerem: tecza + brokat, mocniejsze przy brzegach przechylu */
+.karta-folia-art { clip-path: inset(11.81% 6.4% 50.09% 6.4% round 1%);
+  background-image: var(--brokat),
+    repeating-linear-gradient(125deg, transparent 0%, #ff6f8e 7%, #ffcf6b 10%, #9dff8a 13%, #63e2ff 16%, #a98bff 19%, transparent 26%, transparent 34%);
+  background-size: 160px 160px, 400% 400%;
+  background-position: calc(var(--mx) * .4) calc(var(--my) * .4), var(--mx) var(--my);
+  mix-blend-mode: color-dodge; opacity: calc(.08 + var(--o) * .1 + var(--d) * .14); }
+/* odblask swiatla w miejscu wskaznika */
+.karta-blysk { background: radial-gradient(farthest-corner circle at var(--mx) var(--my),
+    rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .15) 28%, rgba(0, 0, 0, .3) 95%);
+  mix-blend-mode: overlay; opacity: calc(.25 + var(--o) * .55); }
+.karta-akcje { display: flex; gap: 10px; width: min(380px, 84vw); }
+.karta-akcje .share { margin: 0; flex: 1; }
+.karta-okno .pdf { color: #ff4fc3; border-color: #ff4fc3; }
+.karta-okno .pdf:hover { color: #fff; }
