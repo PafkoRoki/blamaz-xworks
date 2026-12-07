@@ -11,7 +11,7 @@ import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
 // ------------------------------------------------------------------ katalog opcji
 const ROWERY = {
-  trek: { nazwa: 'Trek 830', opis: '1996, rama 21", widelec +30 mm, 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC',
+  trek: { nazwa: 'Trek 830', opis: '1996, rama 21", 1×9', nr: '001 · 1996', tytul: 'TREK 830', pod: 'MT. TRACK XC',
     spec: 'główka Ø36 · stery 1 1/8″ gwint · sztyca Ø26,6 · BSA 68 · HA 69,0° SA 71,9° · baza 1081',
     kokpitBaza: 'cross_wpuszczany',
     domyslne: { kola: 'brak', kierownica: 'cross', mostek: 'brak', kierownicaKolor: 'srebrna', mostekKolor: 'srebrny', hamulce: 'brak', klamki: 'oryginalne', chwyty: 'pomarancz', opony: 'brak', siodlo: 'brak', sztycaKolor: 'chrom', korba: 'brak', zebatka: '32', korbaKolor: 'szczotkowany' } },
@@ -756,13 +756,13 @@ async function rysujKarte() {
   x.textAlign = 'right'; x.fillStyle = '#6e6b66'; x.font = font(700, 13); x.fillText('NR', W - M, 62);
   x.fillStyle = '#b0106e'; x.font = font(700, 40); x.fillText(nrKarty, W - M, 104); x.textAlign = 'left';
 
-  // okno z rowerem: ciemny kineskop z liniami, zrzut z biezacego widoku
+  // okno z rowerem: jasne tlo z delikatnymi liniami, zrzut z biezacego widoku
   x.fillStyle = '#b9b3a7'; prost(x, A.x - 6, A.y - 6, A.w + 12, A.h + 12, 10); x.fill();
   x.save(); prost(x, A.x, A.y, A.w, A.h, 6); x.clip();
   g = x.createRadialGradient(A.x + A.w / 2, A.y + A.h * 0.45, 20, A.x + A.w / 2, A.y + A.h / 2, A.w * 0.7);
-  g.addColorStop(0, '#2c2b2a'); g.addColorStop(0.6, '#161616'); g.addColorStop(1, '#070707');
+  g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#f1eee8'); g.addColorStop(1, '#d9d4ca');   // jasne tlo (papier)
   x.fillStyle = g; x.fillRect(A.x, A.y, A.w, A.h);
-  x.fillStyle = 'rgba(255,255,255,.025)'; for (let yy = A.y; yy < A.y + A.h; yy += 4) x.fillRect(A.x, yy, A.w, 1);
+  x.fillStyle = 'rgba(0,0,0,.025)'; for (let yy = A.y; yy < A.y + A.h; yy += 4) x.fillRect(A.x, yy, A.w, 1);
   if (zrzut) {
     const p = 22, s = Math.min((A.w - 2 * p) / zrzut.width, (A.h - 2 * p) / zrzut.height), w = zrzut.width * s, h = zrzut.height * s;
     x.imageSmoothingQuality = 'high'; x.drawImage(zrzut, A.x + (A.w - w) / 2, A.y + (A.h - h) / 2, w, h);

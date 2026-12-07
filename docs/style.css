@@ -219,13 +219,13 @@ body.bez-przewijania { overflow: hidden; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   mix-blend-mode: color-dodge; opacity: calc(.35 + var(--o) * .45); }
-/* folia w oknie z rowerem: tecza + brokat, mocniejsze przy brzegach przechylu */
+/* folia w oknie z rowerem: tecza (multiply na jasnym tle) + brokat, mocniejsze przy brzegach przechylu */
 .karta-folia-art { clip-path: inset(11.81% 6.4% 50.09% 6.4% round 1%);
   background-image: var(--brokat),
     repeating-linear-gradient(125deg, transparent 0%, #ff6f8e 7%, #ffcf6b 10%, #9dff8a 13%, #63e2ff 16%, #a98bff 19%, transparent 26%, transparent 34%);
   background-size: 160px 160px, 400% 400%;
   background-position: calc(var(--mx) * .4) calc(var(--my) * .4), var(--mx) var(--my);
-  mix-blend-mode: color-dodge; opacity: calc(.08 + var(--o) * .1 + var(--d) * .14); }
+  mix-blend-mode: multiply; opacity: calc(.06 + var(--o) * .1 + var(--d) * .12); }   /* jasne tlo: tecza przyciemnia zamiast rozjasniac */
 /* odblask swiatla w miejscu wskaznika */
 .karta-blysk { background: radial-gradient(farthest-corner circle at var(--mx) var(--my),
     rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .15) 28%, rgba(0, 0, 0, .3) 95%);
