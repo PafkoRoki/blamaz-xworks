@@ -1,4 +1,4 @@
-# xBike Builder
+# BLMZ WORKS
 
 Konfigurator 3D rowerów restomod na stalowych ramach z lat 90. (Trek 830 1996, Giant Terrago ~1993).
 Strona statyczna (three.js z CDN, bez budowania) w `docs/` — publikowana przez GitHub Pages (gałąź `main`, folder `/docs`).
