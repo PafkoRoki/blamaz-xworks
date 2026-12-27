@@ -1,0 +1,50 @@
+{
+ "zrodlo": "arkusz xBiking / CZĘŚCI",
+ "data": "2026-12-02",
+ "czesci": {
+  "kierownica": {
+   "zoom": {
+    "nazwy": [
+     "ZOOM 600 x 25,5mm ALU"
+    ],
+    "sztuk": 1
+   },
+   "mwave": {
+    "nazwy": [
+     "M-WAVE 620 x 25,4mm ALU biała"
+    ],
+    "sztuk": 1
+   },
+   "mooncruiser": {
+    "nazwy": [
+     "Ergotec Moon Cruiser 610 x 25,4mm STAL"
+    ],
+    "sztuk": 1
+   },
+   "xlc": {
+    "nazwy": [
+     "XLC 630 x 31,8mm satynowy w połysku"
+    ],
+    "sztuk": 3
+   }
+  },
+  "mostek": {
+   "wpuszczany": {
+    "nazwy": [
+     "Kalloy ABT 1/8\", 150 mm"
+    ],
+    "sztuk": 1
+   },
+   "wpuszczany100": {
+    "nazwy": [
+     "Wheeler Z-Trax 1 1/8\", 100 mm"
+    ],
+    "sztuk": 1
+   }
+  }
+ },
+ "bez_modelu": {
+  "kierownica": [],
+  "mostek": []
+ }
+}
